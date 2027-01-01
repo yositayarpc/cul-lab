@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    input[type="range"] { accent-color: #ea580c; height: 8px; border-radius: 999px; cursor: pointer; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+  <title>Pizza Dough Calculator — Baker's Percentages, Poolish, Biga &amp; Yeast Dosing | CulinaryLab</title>
+  <meta name="description" content="Free Neapolitan, NY, Roman Teglia, and Detroit pizza dough calculator. Automatically adjusts yeast for room temperature and fermentation hours, and splits Poolish or Biga preferments." />
+  <link rel="canonical" href="https://culinary-lab.pages.dev/pizza.html" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "CulinaryLab Pizza Dough Calculator",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Web",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Precision pizza dough calculator supporting Baker's percentages, temperature-compensated yeast dosing, and Poolish/Biga preferments."
+  }
+  </script>
+</head>
+<body class="bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100 antialiased">
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-stone-900/95 backdrop-blur border-b border-stone-200 dark:border-stone-800">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <a href="index.html" class="flex items-center gap-2">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-orange-600 text-white font-bold text-lg shadow-sm">⚗️</span>
+        <div>
+          <span class="font-extrabold text-lg tracking-tight">CulinaryLab</span>
+          <span class="hidden sm:inline-block ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400">Precision Kitchen Math</span>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-2">
+        <button id="unitToggle" onclick="toggleUnits()" class="px-3 py-2 text-xs font-bold rounded-lg border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 transition" title="Switch Metric / Imperial">
+          g / °C
+        </button>
+        <button id="wakeLockBtn" onclick="toggleWakeLock()" class="px-3 py-2 text-xs font-bold rounded-lg border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 transition flex items-center gap-1.5" title="Prevent screen from sleeping while cooking">
+          <span id="wakeDot" class="w-2 h-2 rounded-full bg-stone-400"></span>
+          <span>Keep Awake</span>
+        </button>
+        <button onclick="copyShareUrl()" id="shareBtn" class="px-3 py-2 text-xs font-bold rounded-lg bg-orange-600 hover:bg-orange-700 text-white transition shadow-sm">
+          Share Formula
+        </button>
+        <button onclick="toggleTheme()" class="p-2 rounded-lg border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800" aria-label="Toggle Dark Mode">
+          🌓
+        </button>
+      </div>
+    </div>
+
+    <nav class="max-w-6xl mx-auto px-4 flex gap-1.5 overflow-x-auto no-scrollbar pb-2.5" aria-label="Primary Navigation">
+      <a href="index.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">🏠 All Tools</a>
+      <a href="pizza.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-orange-600 text-white shadow-sm">🍕 Pizza Dough</a>
+      <a href="sourdough.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">🍞 Sourdough Hub</a>
+      <a href="sous-vide.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">🌡️ Sous Vide</a>
+      <a href="smoking.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">🔥 BBQ & Smoking</a>
+      <a href="peppers.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">🌶️ Chili & Scoville</a>
+    </nav>
+  </header>
+
+  <div class="max-w-6xl mx-auto px-4 pt-4">
+    <div class="w-full min-h-[90px] rounded-xl border border-dashed border-stone-300 dark:border-stone-800 bg-stone-100/60 dark:bg-stone-900/40 flex items-center justify-center text-[11px] uppercase tracking-wider text-stone-400">
+      Advertisement Slot (728×90 / Responsive Leaderboard — Zero Layout Shift)
+    </div>
+  </div>
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-8">
+    <section class="grid lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-7 bg-white dark:bg-stone-900 rounded-2xl p-5 sm:p-6 border border-stone-200 dark:border-stone-800 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h1 class="text-xl sm:text-2xl font-extrabold">Neapolitan &amp; Artisan Pizza Dough Calculator</h1>
+          <div class="flex items-center gap-2">
+            <select id="pizzaStyle" onchange="applyPizzaPreset()" class="text-xs font-bold px-3 py-2 rounded-lg bg-stone-100 dark:bg-stone-800 border border-stone-300 dark:border-stone-700">
+              <option value="neapolitan">Neapolitan (65%)</option>
+              <option value="ny">NY Style (62%)</option>
+              <option value="roman">Roman Teglia (80%)</option>
+              <option value="detroit">Detroit Pan (72%)</option>
+            </select>
+            <button onclick="CulinaryStorage.resetPage()" class="text-xs font-bold px-2.5 py-2 rounded-lg border border-stone-300 dark:border-stone-700 text-stone-500 hover:text-orange-600" title="Reset saved values">Reset</button>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200/70 dark:border-stone-700/70">
+            <div class="flex justify-between text-xs font-bold text-stone-500 mb-2">
+              <span>DOUGH BALLS</span>
+              <span id="lblPizzaBalls" class="text-stone-900 dark:text-white tabular-nums">4 balls</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="stepInput('pizzaBalls', -1)" class="w-11 h-11 rounded-xl bg-white dark:bg-stone-700 border border-stone-300 dark:border-stone-600 font-bold text-lg active:scale-95">−</button>
+              <input id="pizzaBalls" type="range" min="1" max="24" value="4" oninput="recalcPage()" class="flex-1" />
+              <button onclick="stepInput('pizzaBalls', 1)" class="w-11 h-11 rounded-xl bg-white dark:bg-stone-700 border border-stone-300 dark:border-stone-600 font-bold text-lg active:scale-95">+</button>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200/70 dark:border-stone-700/70">
+            <div class="flex justify-between text-xs font-bold text-stone-500 mb-2">
+              <span>BALL WEIGHT</span>
+              <span id="lblBallWeight" class="text-stone-900 dark:text-white tabular-nums">260 g</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="stepInput('ballWeight', -10)" class="w-11 h-11 rounded-xl bg-white dark:bg-stone-700 border border-stone-300 dark:border-stone-600 font-bold text-lg active:scale-95">−</button>
+              <input id="ballWeight" type="range" min="150" max="600" step="5" value="260" oninput="recalcPage()" class="flex-1" />
+              <button onclick="stepInput('ballWeight', 10)" class="w-11 h-11 rounded-xl bg-white dark:bg-stone-700 border border-stone-300 dark:border-stone-600 font-bold text-lg active:scale-95">+</button>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200/70 dark:border-stone-700/70">
+            <div class="flex justify-between text-xs font-bold text-stone-500 mb-2">
+              <span>HYDRATION</span>
+              <span id="lblHydration" class="text-orange-600 font-extrabold tabular-nums">65%</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="stepInput('hydration', -1)" class="w-11 h-11 rounded-xl bg-white dark:bg-stone-700 border border-stone-300 dark:border-stone-600 font-bold text-lg active:scale-95">−</button>
+              <input id="hydration" type="range" min="55" max="90" value="65" oninput="recalcPage()" class="flex-1" />
+              <button onclick="stepInput('hydration', 1)" class="w-11 h-11 rounded-xl bg-white dark:bg-stone-700 border border-stone-300 dark:border-stone-600 font-bold text-lg active:scale-95">+</button>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200/70 dark:border-stone-700/70">
+            <div class="flex justify-between text-xs font-bold text-stone-500 mb-2">
+              <span>TEMP (°C) &amp; FERMENT (HRS)</span>
+              <span id="lblFerment" class="text-stone-900 dark:text-white tabular-nums">22°C · 24h</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="roomTemp" type="number" min="15" max="35" value="22" oninput="recalcPage()" class="w-full h-11 px-3 rounded-xl bg-white dark:bg-stone-700 border border-stone-300 dark:border-stone-600 font-bold text-center tabular-nums" />
+              <input id="fermentHours" type="number" min="4" max="72" value="24" oninput="recalcPage()" class="w-full h-11 px-3 rounded-xl bg-white dark:bg-stone-700 border border-stone-300 dark:border-stone-600 font-bold text-center tabular-nums" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <div>
+            <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Preferment</label>
+            <select id="prefermentType" onchange="recalcPage()" class="w-full h-11 px-2.5 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-300 dark:border-stone-700 text-xs font-bold">
+              <option value="none">Direct Dough</option>
+              <option value="poolish">Poolish (30%)</option>
+              <option value="biga">Biga (40%)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Yeast Type</label>
+            <select id="yeastType" onchange="recalcPage()" class="w-full h-11 px-2.5 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-300 dark:border-stone-700 text-xs font-bold">
+              <option value="idy">Instant Dry (IDY)</option>
+              <option value="ady">Active Dry (ADY)</option>
+              <option value="fresh">Fresh Cake Yeast</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Salt % / Oil %</label>
+            <div class="grid grid-cols-2 gap-1">
+              <input id="saltPct" type="number" step="0.1" value="2.8" oninput="recalcPage()" class="w-full h-11 px-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-300 dark:border-stone-700 text-xs font-bold text-center tabular-nums" />
+              <input id="oilPct" type="number" step="0.5" value="0" oninput="recalcPage()" class="w-full h-11 px-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-300 dark:border-stone-700 text-xs font-bold text-center tabular-nums" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 bg-stone-900 text-white rounded-2xl p-6 shadow-lg space-y-4">
+        <div class="flex items-center justify-between border-b border-stone-800 pb-3">
+          <div>
+            <span class="text-xs uppercase tracking-wider text-orange-400 font-bold">Baker's Formula</span>
+            <h2 class="text-lg font-extrabold">Total Dough: <span id="outTotalDough" class="tabular-nums">1,040 g</span></h2>
+          </div>
+          <span id="outWBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-stone-800 text-stone-300">Rec. Flour: W280–320</span>
+        </div>
+
+        <div id="prefermentBox" class="hidden p-3.5 rounded-xl bg-orange-950/50 border border-orange-800/60 space-y-1.5 text-sm">
+          <div class="font-bold text-orange-300 text-xs uppercase tracking-wider" id="prefTitle">Stage 1: Preferment (16h @ 20°C)</div>
+          <div class="flex justify-between tabular-nums"><span>Preferment Flour</span><strong id="outPrefFlour">0 g</strong></div>
+          <div class="flex justify-between tabular-nums"><span>Preferment Water</span><strong id="outPrefWater">0 g</strong></div>
+          <div class="flex justify-between tabular-nums"><span>Preferment Yeast</span><strong id="outPrefYeast">0.2 g</strong></div>
+        </div>
+
+        <div class="space-y-2.5 text-base">
+          <div class="flex justify-between items-center py-1.5 border-b border-stone-800/80 tabular-nums">
+            <span class="text-stone-300" id="lblMainFlour">Total Flour</span>
+            <strong class="text-xl font-extrabold text-white" id="outFlour">619 g</strong>
+          </div>
+          <div class="flex justify-between items-center py-1.5 border-b border-stone-800/80 tabular-nums">
+            <span class="text-stone-300" id="lblMainWater">Water</span>
+            <strong class="text-xl font-extrabold text-sky-400" id="outWater">402 g</strong>
+          </div>
+          <div class="flex justify-between items-center py-1.5 border-b border-stone-800/80 tabular-nums">
+            <span class="text-stone-300">Fine Sea Salt</span>
+            <strong class="text-lg font-bold" id="outSalt">17.3 g</strong>
+          </div>
+          <div class="flex justify-between items-center py-1.5 border-b border-stone-800/80 tabular-nums">
+            <span class="text-stone-300" id="lblYeastName">Instant Dry Yeast</span>
+            <strong class="text-lg font-bold text-amber-400" id="outYeast">0.65 g</strong>
+          </div>
+          <div id="rowOil" class="hidden flex justify-between items-center py-1.5 tabular-nums">
+            <span class="text-stone-300">Extra Virgin Olive Oil</span>
+            <strong class="text-lg font-bold text-emerald-400" id="outOil">0 g</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <article class="bg-white dark:bg-stone-900 rounded-2xl p-6 sm:p-8 border border-stone-200 dark:border-stone-800 space-y-6">
+      <h2 class="text-2xl font-extrabold">The Science of Pizza Dough Hydration, Flour Strength (W) &amp; Preferments</h2>
+      <div class="grid md:grid-cols-3 gap-6 text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
+        <div class="space-y-2">
+          <h3 class="font-extrabold text-base text-stone-900 dark:text-white">Understanding Flour W-Value</h3>
+          <p>The Chopin Alveograph <strong>W-index</strong> measures gluten strength and water absorption capacity. Short 8-hour fermentations perform best with W220–W260 Tipo 00 flour, while 24–72 hour cold fermentations require W280–W340 high-protein flour so the gluten matrix does not over-proof and tear.</p>
+        </div>
+        <div class="space-y-2">
+          <h3 class="font-extrabold text-base text-stone-900 dark:text-white">Poolish vs. Biga Preferments</h3>
+          <p>A <strong>Poolish</strong> (100% hydration liquid preferment) promotes enzymatic extensibility, yielding a crisp, airy, blistered crust that stretches effortlessly. A <strong>Biga</strong> (45% hydration stiff preferment) builds stronger lactic acid complexity and towering cornicione oven spring.</p>
+        </div>
+        <div class="space-y-2">
+          <h3 class="font-extrabold text-base text-stone-900 dark:text-white">Yeast Conversion Ratios</h3>
+          <p>When converting between yeast formats, multiply <strong>Instant Dry Yeast (IDY)</strong> by <strong>1.25×</strong> for Active Dry Yeast (ADY), or by <strong>3.0×</strong> for Fresh Compressed Cake Yeast. Always weigh sub-gram yeast doses on a 0.01g jeweler's scale.</p>
+        </div>
+      </div>
+    </article>
+  </main>
+  <div class="max-w-6xl mx-auto px-4 pb-6">
+    <div class="w-full min-h-[250px] rounded-2xl border border-dashed border-stone-300 dark:border-stone-800 bg-stone-100/60 dark:bg-stone-900/40 flex items-center justify-center text-xs uppercase tracking-wider text-stone-400">
+      Advertisement Slot (Responsive In-Content Rectangle — Fixed Min-Height Prevents Layout Shift)
+    </div>
+  </div>
+
+  <footer class="border-t border-stone-200 dark:border-stone-800 py-8 text-center text-xs text-stone-500 space-y-3">
+    <div class="flex flex-wrap justify-center gap-4 font-bold text-stone-700 dark:text-stone-300">
+      <a href="index.html" class="hover:text-orange-600">Home</a>
+      <a href="pizza.html" class="hover:text-orange-600">Pizza Calculator</a>
+      <a href="sourdough.html" class="hover:text-orange-600">Sourdough Hub</a>
+      <a href="sous-vide.html" class="hover:text-orange-600">Sous Vide</a>
+      <a href="smoking.html" class="hover:text-orange-600">BBQ &amp; Smoking</a>
+      <a href="peppers.html" class="hover:text-orange-600">Chili &amp; Scoville</a>
+      <a href="about.html" class="hover:text-orange-600">About &amp; Methodology</a>
+      <a href="privacy.html" class="hover:text-orange-600">Privacy Policy</a>
+      <button onclick="openBugModal()" class="text-orange-600 hover:underline font-bold">Report a Bug / Feedback</button>
+    </div>
+    <p>CulinaryLab — Free Science-Backed Culinary Calculators &amp; Kitchen Reference Guides</p>
+  </footer>
+  <script src="app.js"></script>
+  <script>
+    function applyPizzaPreset() {
+      const p = document.getElementById('pizzaStyle').value;
+      const presets = {
+        neapolitan: { w: 260, h: 65, s: 2.8, o: 0, wLabel: 'Rec. Flour: W280–320' },
+        ny: { w: 340, h: 62, s: 2.2, o: 2.5, wLabel: 'Rec. Bread Flour 13.5%' },
+        roman: { w: 550, h: 80, s: 2.5, o: 3.0, wLabel: 'Rec. High-W W340+' },
+        detroit: { w: 450, h: 72, s: 2.4, o: 2.0, wLabel: 'Rec. Bread Flour 13%' }
+      }[p];
+      if (!presets) return;
+      document.getElementById('ballWeight').value = presets.w;
+      document.getElementById('hydration').value = presets.h;
+      document.getElementById('saltPct').value = presets.s;
+      document.getElementById('oilPct').value = presets.o;
+      document.getElementById('outWBadge').textContent = presets.wLabel;
+      CulinaryStorage.persistInputs();
+      recalcPage();
+    }
+
+    function recalcPage() {
+      const balls = +document.getElementById('pizzaBalls').value;
+      const ballW = +document.getElementById('ballWeight').value;
+      const hyd = +document.getElementById('hydration').value;
+      const temp = +document.getElementById('roomTemp').value;
+      const hours = +document.getElementById('fermentHours').value;
+      const saltPct = +document.getElementById('saltPct').value;
+      const oilPct = +document.getElementById('oilPct').value;
+      const pref = document.getElementById('prefermentType').value;
+      const yeastType = document.getElementById('yeastType').value;
+
+      document.getElementById('lblPizzaBalls').textContent = balls + (balls === 1 ? ' ball' : ' balls');
+      document.getElementById('lblBallWeight').textContent = fmtW(ballW);
+      document.getElementById('lblHydration').textContent = hyd + '%';
+      document.getElementById('lblFerment').textContent = `${fmtT(temp)} · ${hours}h`;
+
+      const totalDough = balls * ballW;
+      const totalPct = 100 + hyd + saltPct + oilPct + 0.2;
+      const totalFlour = (totalDough / totalPct) * 100;
+      const totalWater = totalFlour * (hyd / 100);
+      const salt = totalFlour * (saltPct / 100);
+      const oil = totalFlour * (oilPct / 100);
+
+      const tempFactor = Math.pow(1.12, 22 - temp);
+      let idy = totalFlour * 0.0012 * (24 / Math.max(4, hours)) * tempFactor;
+      if (yeastType === 'ady') idy *= 1.25;
+      if (yeastType === 'fresh') idy *= 3.0;
+
+      const prefBox = document.getElementById('prefermentBox');
+      let mainFlour = totalFlour, mainWater = totalWater;
+      if (pref !== 'none') {
+        prefBox.classList.remove('hidden');
+        const ratio = pref === 'poolish' ? 0.30 : 0.40;
+        const pHyd = pref === 'poolish' ? 1.0 : 0.45;
+        const pFlour = totalFlour * ratio;
+        const pWater = pFlour * pHyd;
+        mainFlour = totalFlour - pFlour;
+        mainWater = totalWater - pWater;
+        document.getElementById('prefTitle').textContent = pref === 'poolish' ? 'Stage 1: Poolish (16h @ 20°C)' : 'Stage 1: Biga (18h @ 18°C)';
+        document.getElementById('outPrefFlour').textContent = fmtW(pFlour);
+        document.getElementById('outPrefWater').textContent = fmtW(pWater);
+        document.getElementById('outPrefYeast').textContent = (pFlour * 0.002).toFixed(2) + ' g';
+        document.getElementById('lblMainFlour').textContent = 'Stage 2: Remaining Flour';
+        document.getElementById('lblMainWater').textContent = 'Stage 2: Remaining Water';
+      } else {
+        prefBox.classList.add('hidden');
+        document.getElementById('lblMainFlour').textContent = 'Total Flour';
+        document.getElementById('lblMainWater').textContent = 'Water';
+      }
+
+      document.getElementById('outTotalDough').textContent = fmtW(totalDough);
+      document.getElementById('outFlour').textContent = fmtW(mainFlour);
+      document.getElementById('outWater').textContent = fmtW(mainWater);
+      document.getElementById('outSalt').textContent = fmtW(salt);
+      document.getElementById('outYeast').textContent = idy.toFixed(2) + ' g';
+      document.getElementById('lblYeastName').textContent = yeastType === 'idy' ? 'Instant Dry Yeast' : yeastType === 'ady' ? 'Active Dry Yeast' : 'Fresh Yeast';
+      document.getElementById('rowOil').classList.toggle('hidden', oil <= 0);
+      document.getElementById('outOil').textContent = fmtW(oil);
+    }
+  </script>
+</body>
+</html>

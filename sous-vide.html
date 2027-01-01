@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    input[type="range"] { accent-color: #ea580c; height: 8px; border-radius: 999px; cursor: pointer; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+  <title>Sous Vide Time &amp; Pasteurization Calculator — Steak, Chicken, Pork &amp; Fish | CulinaryLab</title>
+  <meta name="description" content="Calculate exact sous vide core heating times and USDA pathogen pasteurization windows by thickness (mm/in), cut geometry, and fresh vs. frozen starting state." />
+  <link rel="canonical" href="https://culinary-lab.pages.dev/sous-vide.html" />
+</head>
+<body class="bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100 antialiased">
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-stone-900/95 backdrop-blur border-b border-stone-200 dark:border-stone-800">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <a href="index.html" class="flex items-center gap-2">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-orange-600 text-white font-bold text-lg shadow-sm">⚗️</span>
+        <div>
+          <span class="font-extrabold text-lg tracking-tight">CulinaryLab</span>
+          <span class="hidden sm:inline-block ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400">Precision Kitchen Math</span>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-2">
+        <button id="unitToggle" onclick="toggleUnits()" class="px-3 py-2 text-xs font-bold rounded-lg border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 transition" title="Switch Metric / Imperial">
+          g / °C
+        </button>
+        <button id="wakeLockBtn" onclick="toggleWakeLock()" class="px-3 py-2 text-xs font-bold rounded-lg border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 transition flex items-center gap-1.5" title="Prevent screen from sleeping while cooking">
+          <span id="wakeDot" class="w-2 h-2 rounded-full bg-stone-400"></span>
+          <span>Keep Awake</span>
+        </button>
+        <button onclick="copyShareUrl()" id="shareBtn" class="px-3 py-2 text-xs font-bold rounded-lg bg-orange-600 hover:bg-orange-700 text-white transition shadow-sm">
+          Share Formula
+        </button>
+        <button onclick="toggleTheme()" class="p-2 rounded-lg border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800" aria-label="Toggle Dark Mode">
+          🌓
+        </button>
+      </div>
+    </div>
+
+    <nav class="max-w-6xl mx-auto px-4 flex gap-1.5 overflow-x-auto no-scrollbar pb-2.5" aria-label="Primary Navigation">
+      <a href="index.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">🏠 All Tools</a>
+      <a href="pizza.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">🍕 Pizza Dough</a>
+      <a href="sourdough.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">🍞 Sourdough Hub</a>
+      <a href="sous-vide.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-orange-600 text-white shadow-sm">🌡️ Sous Vide</a>
+      <a href="smoking.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">🔥 BBQ & Smoking</a>
+      <a href="peppers.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">🌶️ Chili & Scoville</a>
+    </nav>
+  </header>
+
+  <div class="max-w-6xl mx-auto px-4 pt-4">
+    <div class="w-full min-h-[90px] rounded-xl border border-dashed border-stone-300 dark:border-stone-800 bg-stone-100/60 dark:bg-stone-900/40 flex items-center justify-center text-[11px] uppercase tracking-wider text-stone-400">
+      Advertisement Slot (728×90 / Responsive Leaderboard — Zero Layout Shift)
+    </div>
+  </div>
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-8">
+    <section class="grid lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-7 bg-white dark:bg-stone-900 rounded-2xl p-6 border border-stone-200 dark:border-stone-800 shadow-sm space-y-5">
+        <div class="flex items-center justify-between">
+          <h1 class="text-xl sm:text-2xl font-extrabold">Sous Vide Core Time &amp; Pasteurization Calculator</h1>
+          <button onclick="CulinaryStorage.resetPage()" class="text-xs font-bold px-2.5 py-2 rounded-lg border border-stone-300 dark:border-stone-700 text-stone-500 hover:text-orange-600">Reset</button>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-stone-500 uppercase mb-1.5">Protein &amp; Doneness</label>
+            <select id="svProtein" onchange="recalcPage()" class="w-full h-11 px-3 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-300 dark:border-stone-700 text-sm font-bold">
+              <option value="beef_medrare">Beef Steak — Medium Rare (54.5°C)</option>
+              <option value="chicken_breast">Chicken Breast — Juicy Safe (63.0°C)</option>
+              <option value="pork_chop">Pork Loin / Chop — Rosy (60.0°C)</option>
+              <option value="salmon">Salmon Fillet — Mi-Cuit (50.0°C)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-stone-500 uppercase mb-1.5">Starting State &amp; Geometry</label>
+            <select id="svState" onchange="recalcPage()" class="w-full h-11 px-3 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-300 dark:border-stone-700 text-sm font-bold">
+              <option value="fresh_slab">Fresh · Flat Slab / Steak</option>
+              <option value="frozen_slab">Frozen · Flat Slab (+50% heat time)</option>
+              <option value="fresh_cylinder">Fresh · Cylinder / Tenderloin</option>
+              <option value="frozen_cylinder">Frozen · Cylinder / Tenderloin</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2 p-3.5 rounded-xl bg-stone-50 dark:bg-stone-800/60">
+            <div class="flex justify-between text-xs font-bold text-stone-500 mb-2">
+              <span>THICKNESS (AT THICKEST POINT)</span>
+              <span id="lblSvThick" class="text-orange-600 font-extrabold tabular-nums">35 mm (1.4 in)</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="stepInput('svThick', -5)" class="w-11 h-11 rounded-xl bg-white dark:bg-stone-700 border border-stone-300 dark:border-stone-600 font-bold text-lg">−</button>
+              <input id="svThick" type="range" min="15" max="90" step="5" value="35" oninput="recalcPage()" class="flex-1" />
+              <button onclick="stepInput('svThick', 5)" class="w-11 h-11 rounded-xl bg-white dark:bg-stone-700 border border-stone-300 dark:border-stone-600 font-bold text-lg">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 bg-stone-900 text-white rounded-2xl p-6 shadow-lg space-y-4">
+        <div class="border-b border-stone-800 pb-3">
+          <span class="text-xs uppercase tracking-wider text-orange-400 font-bold">Water Bath Target Temperature</span>
+          <h2 class="text-3xl font-extrabold tabular-nums mt-0.5" id="outSvTemp">54.5°C / 130°F</h2>
+        </div>
+        <div class="space-y-2.5">
+          <div class="flex justify-between py-1.5 border-b border-stone-800 tabular-nums"><span class="text-stone-300">Minimum Time to Core</span><strong id="outSvMinTime" class="text-xl text-sky-400">1h 35m</strong></div>
+          <div class="flex justify-between py-1.5 border-b border-stone-800 tabular-nums"><span class="text-stone-300">Full Pasteurization Time</span><strong id="outSvPastTime" class="text-xl text-emerald-400">2h 20m</strong></div>
+          <div class="flex justify-between py-1.5 tabular-nums"><span class="text-stone-300">Max Texture Window</span><strong id="outSvMaxTime" class="text-lg text-amber-400">4h 30m</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <article class="bg-white dark:bg-stone-900 rounded-2xl p-6 sm:p-8 border border-stone-200 dark:border-stone-800 space-y-4 text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
+      <h2 class="text-2xl font-extrabold text-stone-900 dark:text-white">Thermal Diffusion &amp; Sous Vide Pasteurization Physics</h2>
+      <p>Because heat conducts through muscle tissue proportionally to the <strong>square of thickness</strong>, doubling a steak's thickness from 25 mm to 50 mm increases core heating time nearly fourfold—not twofold. Cooking directly from frozen adds roughly 50% to the core warm-up phase without degrading texture.</p>
+      <p>For poultry and pork, food safety is a function of both <strong>temperature and holding time</strong>. Holding chicken breast at 63.0°C (145°F) after the core reaches bath temperature achieves a full 7-log Salmonella reduction while retaining dramatically more moisture than traditional 74°C (165°F) roasting.</p>
+    </article>
+  </main>
+  <div class="max-w-6xl mx-auto px-4 pb-6">
+    <div class="w-full min-h-[250px] rounded-2xl border border-dashed border-stone-300 dark:border-stone-800 bg-stone-100/60 dark:bg-stone-900/40 flex items-center justify-center text-xs uppercase tracking-wider text-stone-400">
+      Advertisement Slot (Responsive In-Content Rectangle — Fixed Min-Height Prevents Layout Shift)
+    </div>
+  </div>
+
+  <footer class="border-t border-stone-200 dark:border-stone-800 py-8 text-center text-xs text-stone-500 space-y-3">
+    <div class="flex flex-wrap justify-center gap-4 font-bold text-stone-700 dark:text-stone-300">
+      <a href="index.html" class="hover:text-orange-600">Home</a>
+      <a href="pizza.html" class="hover:text-orange-600">Pizza Calculator</a>
+      <a href="sourdough.html" class="hover:text-orange-600">Sourdough Hub</a>
+      <a href="sous-vide.html" class="hover:text-orange-600">Sous Vide</a>
+      <a href="smoking.html" class="hover:text-orange-600">BBQ &amp; Smoking</a>
+      <a href="peppers.html" class="hover:text-orange-600">Chili &amp; Scoville</a>
+      <a href="about.html" class="hover:text-orange-600">About &amp; Methodology</a>
+      <a href="privacy.html" class="hover:text-orange-600">Privacy Policy</a>
+      <button onclick="openBugModal()" class="text-orange-600 hover:underline font-bold">Report a Bug / Feedback</button>
+    </div>
+    <p>CulinaryLab — Free Science-Backed Culinary Calculators &amp; Kitchen Reference Guides</p>
+  </footer>
+  <script src="app.js"></script>
+  <script>
+    function recalcPage() {
+      const p = document.getElementById('svProtein').value;
+      const s = document.getElementById('svState').value;
+      const thick = +document.getElementById('svThick').value;
+      document.getElementById('lblSvThick').textContent = `${thick} mm (${(thick / 25.4).toFixed(1)} in)`;
+
+      const temps = { beef_medrare: 54.5, chicken_breast: 63.0, pork_chop: 60.0, salmon: 50.0 };
+      const tC = temps[p];
+      document.getElementById('outSvTemp').textContent = `${tC.toFixed(1)}°C / ${Math.round(tC * 9/5 + 32)}°F`;
+
+      let coreMins = Math.pow(thick / 10, 1.85) * 9.5;
+      if (s.includes('cylinder')) coreMins *= 1.35;
+      if (s.includes('frozen')) coreMins *= 1.5;
+      const pastMins = coreMins + (p === 'chicken_breast' ? 45 : 35);
+
+      const fmtM = m => `${Math.floor(m / 60)}h ${Math.round(m % 60).toString().padStart(2, '0')}m`;
+      document.getElementById('outSvMinTime').textContent = fmtM(coreMins);
+      document.getElementById('outSvPastTime').textContent = fmtM(pastMins);
+      document.getElementById('outSvMaxTime').textContent = p === 'salmon' ? '1h 15m' : '4h 30m';
+    }
+  </script>
+</body>
+</html>

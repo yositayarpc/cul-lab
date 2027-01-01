@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    input[type="range"] { accent-color: #ea580c; height: 8px; border-radius: 999px; cursor: pointer; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+  <title>BBQ Smoking Schedule &amp; Dry Brine Calculator — Brisket, Pork Butt &amp; Ribs | CulinaryLab</title>
+  <meta name="description" content="Reverse BBQ smoking timeline planner. Enter serving time, meat weight, and smoker temperature to calculate exact start times, resting windows, and 1.35% kosher salt dry brine weights." />
+  <link rel="canonical" href="https://culinary-lab.pages.dev/smoking.html" />
+</head>
+<body class="bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100 antialiased">
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-stone-900/95 backdrop-blur border-b border-stone-200 dark:border-stone-800">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <a href="index.html" class="flex items-center gap-2">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-orange-600 text-white font-bold text-lg shadow-sm">⚗️</span>
+        <div>
+          <span class="font-extrabold text-lg tracking-tight">CulinaryLab</span>
+          <span class="hidden sm:inline-block ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400">Precision Kitchen Math</span>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-2">
+        <button id="unitToggle" onclick="toggleUnits()" class="px-3 py-2 text-xs font-bold rounded-lg border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 transition" title="Switch Metric / Imperial">
+          g / °C
+        </button>
+        <button id="wakeLockBtn" onclick="toggleWakeLock()" class="px-3 py-2 text-xs font-bold rounded-lg border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 transition flex items-center gap-1.5" title="Prevent screen from sleeping while cooking">
+          <span id="wakeDot" class="w-2 h-2 rounded-full bg-stone-400"></span>
+          <span>Keep Awake</span>
+        </button>
+        <button onclick="copyShareUrl()" id="shareBtn" class="px-3 py-2 text-xs font-bold rounded-lg bg-orange-600 hover:bg-orange-700 text-white transition shadow-sm">
+          Share Formula
+        </button>
+        <button onclick="toggleTheme()" class="p-2 rounded-lg border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800" aria-label="Toggle Dark Mode">
+          🌓
+        </button>
+      </div>
+    </div>
+
+    <nav class="max-w-6xl mx-auto px-4 flex gap-1.5 overflow-x-auto no-scrollbar pb-2.5" aria-label="Primary Navigation">
+      <a href="index.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">🏠 All Tools</a>
+      <a href="pizza.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">🍕 Pizza Dough</a>
+      <a href="sourdough.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">🍞 Sourdough Hub</a>
+      <a href="sous-vide.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">🌡️ Sous Vide</a>
+      <a href="smoking.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-orange-600 text-white shadow-sm">🔥 BBQ & Smoking</a>
+      <a href="peppers.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">🌶️ Chili & Scoville</a>
+    </nav>
+  </header>
+
+  <div class="max-w-6xl mx-auto px-4 pt-4">
+    <div class="w-full min-h-[90px] rounded-xl border border-dashed border-stone-300 dark:border-stone-800 bg-stone-100/60 dark:bg-stone-900/40 flex items-center justify-center text-[11px] uppercase tracking-wider text-stone-400">
+      Advertisement Slot (728×90 / Responsive Leaderboard — Zero Layout Shift)
+    </div>
+  </div>
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-8">
+    <section class="grid lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-7 bg-white dark:bg-stone-900 rounded-2xl p-6 border border-stone-200 dark:border-stone-800 shadow-sm space-y-5">
+        <div class="flex items-center justify-between">
+          <h1 class="text-xl sm:text-2xl font-extrabold">Reverse BBQ Smoke &amp; Dry Brine Planner</h1>
+          <button onclick="CulinaryStorage.resetPage()" class="text-xs font-bold px-2.5 py-2 rounded-lg border border-stone-300 dark:border-stone-700 text-stone-500 hover:text-orange-600">Reset</button>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-stone-500 uppercase mb-1.5">Cut of Meat</label>
+            <select id="bbqCut" onchange="recalcPage()" class="w-full h-11 px-3 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-300 dark:border-stone-700 text-sm font-bold">
+              <option value="brisket">Whole Packer Brisket (Target 95°C)</option>
+              <option value="pork_butt">Pork Shoulder / Butt (Target 96°C)</option>
+              <option value="ribs">Pork Spare Ribs (3-2-1 Method)</option>
+              <option value="spatchcock">Spatchcock Whole Chicken (165°C Pit)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-stone-500 uppercase mb-1.5">Target Serving Time</label>
+            <input id="bbqServeTime" type="time" value="19:00" oninput="recalcPage()" class="w-full h-11 px-3 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-300 dark:border-stone-700 text-sm font-bold tabular-nums" />
+          </div>
+          <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-stone-800/60">
+            <div class="flex justify-between text-xs font-bold text-stone-500 mb-2">
+              <span>TRIMMED WEIGHT</span>
+              <span id="lblBbqWeight" class="text-stone-900 dark:text-white tabular-nums">4.5 kg</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="stepInput('bbqWeight', -0.5)" class="w-11 h-11 rounded-xl bg-white dark:bg-stone-700 border border-stone-300 dark:border-stone-600 font-bold text-lg">−</button>
+              <input id="bbqWeight" type="range" min="1" max="9" step="0.5" value="4.5" oninput="recalcPage()" class="flex-1" />
+              <button onclick="stepInput('bbqWeight', 0.5)" class="w-11 h-11 rounded-xl bg-white dark:bg-stone-700 border border-stone-300 dark:border-stone-600 font-bold text-lg">+</button>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-stone-800/60">
+            <div class="flex justify-between text-xs font-bold text-stone-500 mb-2">
+              <span>SMOKER TEMP</span>
+              <span id="lblBbqTemp" class="text-orange-600 font-extrabold tabular-nums">120°C</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="stepInput('bbqTemp', -5)" class="w-11 h-11 rounded-xl bg-white dark:bg-stone-700 border border-stone-300 dark:border-stone-600 font-bold text-lg">−</button>
+              <input id="bbqTemp" type="range" min="105" max="175" step="5" value="120" oninput="recalcPage()" class="flex-1" />
+              <button onclick="stepInput('bbqTemp', 5)" class="w-11 h-11 rounded-xl bg-white dark:bg-stone-700 border border-stone-300 dark:border-stone-600 font-bold text-lg">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 bg-stone-900 text-white rounded-2xl p-6 shadow-lg space-y-4">
+        <div class="border-b border-stone-800 pb-3">
+          <span class="text-xs uppercase tracking-wider text-orange-400 font-bold">Reverse BBQ Schedule</span>
+          <h2 class="text-2xl font-extrabold text-amber-400 tabular-nums mt-0.5">Put Meat On: <span id="outBbqStart">07:30</span></h2>
+        </div>
+        <div class="space-y-2.5">
+          <div class="flex justify-between py-1.5 border-b border-stone-800 tabular-nums"><span class="text-stone-300">Est. Cook Duration</span><strong id="outBbqCook" class="text-lg">9.5 hrs</strong></div>
+          <div class="flex justify-between py-1.5 border-b border-stone-800 tabular-nums"><span class="text-stone-300">Mandatory Rest / Hold</span><strong id="outBbqRest" class="text-lg text-sky-400">2.0 hrs</strong></div>
+          <div class="flex justify-between py-1.5 border-b border-stone-800 tabular-nums"><span class="text-stone-300">Kosher Salt (1.35% Dry Brine)</span><strong id="outBbqSalt" class="text-lg text-emerald-400">61 g</strong></div>
+          <div class="flex justify-between py-1.5 tabular-nums"><span class="text-stone-300">Coarse Black Pepper Rub</span><strong id="outBbqPepper" class="text-lg">45 g</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <article class="bg-white dark:bg-stone-900 rounded-2xl p-6 sm:p-8 border border-stone-200 dark:border-stone-800 space-y-4 text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
+      <h2 class="text-2xl font-extrabold text-stone-900 dark:text-white">Equilibrium Dry Brining &amp; Evaporative Cooling (The BBQ Stall)</h2>
+      <p>Applying <strong>1.35% kosher salt by trimmed weight</strong> 12–24 hours prior to smoking denatures surface myosin proteins, enabling the meat to retain up to 15% more moisture during collagen-to-gelatin conversion between 75°C and 95°C.</p>
+      <p>Large cuts like brisket and pork butt plateau around 70–75°C due to evaporative cooling. Wrapping in unwaxed pink butcher paper (the Texas Crutch) preserves bark crispness while accelerating past the stall.</p>
+    </article>
+  </main>
+  <div class="max-w-6xl mx-auto px-4 pb-6">
+    <div class="w-full min-h-[250px] rounded-2xl border border-dashed border-stone-300 dark:border-stone-800 bg-stone-100/60 dark:bg-stone-900/40 flex items-center justify-center text-xs uppercase tracking-wider text-stone-400">
+      Advertisement Slot (Responsive In-Content Rectangle — Fixed Min-Height Prevents Layout Shift)
+    </div>
+  </div>
+
+  <footer class="border-t border-stone-200 dark:border-stone-800 py-8 text-center text-xs text-stone-500 space-y-3">
+    <div class="flex flex-wrap justify-center gap-4 font-bold text-stone-700 dark:text-stone-300">
+      <a href="index.html" class="hover:text-orange-600">Home</a>
+      <a href="pizza.html" class="hover:text-orange-600">Pizza Calculator</a>
+      <a href="sourdough.html" class="hover:text-orange-600">Sourdough Hub</a>
+      <a href="sous-vide.html" class="hover:text-orange-600">Sous Vide</a>
+      <a href="smoking.html" class="hover:text-orange-600">BBQ &amp; Smoking</a>
+      <a href="peppers.html" class="hover:text-orange-600">Chili &amp; Scoville</a>
+      <a href="about.html" class="hover:text-orange-600">About &amp; Methodology</a>
+      <a href="privacy.html" class="hover:text-orange-600">Privacy Policy</a>
+      <button onclick="openBugModal()" class="text-orange-600 hover:underline font-bold">Report a Bug / Feedback</button>
+    </div>
+    <p>CulinaryLab — Free Science-Backed Culinary Calculators &amp; Kitchen Reference Guides</p>
+  </footer>
+  <script src="app.js"></script>
+  <script>
+    function recalcPage() {
+      const cut = document.getElementById('bbqCut').value;
+      const serve = document.getElementById('bbqServeTime').value;
+      const weight = +document.getElementById('bbqWeight').value;
+      const temp = +document.getElementById('bbqTemp').value;
+
+      document.getElementById('lblBbqWeight').textContent = isImperial ? (weight * 2.2046).toFixed(1) + ' lb' : weight.toFixed(1) + ' kg';
+      document.getElementById('lblBbqTemp').textContent = fmtT(temp);
+
+      const baseHrsPerKg = { brisket: 2.1, pork_butt: 2.2, ribs: 1.8, spatchcock: 0.75 }[cut];
+      const cookHrs = Math.max(1.5, weight * baseHrsPerKg * (120 / temp));
+      const restHrs = cut === 'brisket' || cut === 'pork_butt' ? 2.0 : 0.5;
+
+      const [hh, mm] = serve.split(':').map(Number);
+      let startMins = (hh * 60 + mm) - Math.round((cookHrs + restHrs) * 60);
+      while (startMins < 0) startMins += 1440;
+      const sh = Math.floor(startMins / 60).toString().padStart(2, '0');
+      const sm = (startMins % 60).toString().padStart(2, '0');
+
+      document.getElementById('outBbqStart').textContent = `${sh}:${sm}`;
+      document.getElementById('outBbqCook').textContent = cookHrs.toFixed(1) + ' hrs';
+      document.getElementById('outBbqRest').textContent = restHrs.toFixed(1) + ' hrs';
+      document.getElementById('outBbqSalt').textContent = fmtW(weight * 1000 * 0.0135);
+      document.getElementById('outBbqPepper').textContent = fmtW(weight * 1000 * 0.01);
+    }
+  </script>
+</body>
+</html>
