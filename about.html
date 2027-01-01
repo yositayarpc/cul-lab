@@ -25,7 +25,7 @@
   </style>
   <title>About &amp; Culinary Science Methodology | CulinaryLab</title>
   <meta name="description" content="Learn about CulinaryLab's mission, food-science equations, Baker's percentage standards, and USDA thermal pasteurization references." />
-  <link rel="canonical" href="https://culinary-lab.pages.dev/about.html" />
+  <link rel="canonical" href="https://cul-lab.yositayarpc.workers.dev/about.html" />
 </head>
 <body class="bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100 antialiased">
   <header class="sticky top-0 z-40 bg-white/95 dark:bg-stone-900/95 backdrop-blur border-b border-stone-200 dark:border-stone-800">
@@ -38,18 +38,18 @@
         </div>
       </a>
 
-      <div class="flex items-center gap-2">
-        <button id="unitToggle" onclick="toggleUnits()" class="px-3 py-2 text-xs font-bold rounded-lg border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 transition" title="Switch Metric / Imperial">
+      <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+        <button id="unitToggle" onclick="toggleUnits()" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-bold rounded-lg border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 transition whitespace-nowrap" title="Switch Metric / Imperial">
           g / °C
         </button>
-        <button id="wakeLockBtn" onclick="toggleWakeLock()" class="px-3 py-2 text-xs font-bold rounded-lg border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 transition flex items-center gap-1.5" title="Prevent screen from sleeping while cooking">
-          <span id="wakeDot" class="w-2 h-2 rounded-full bg-stone-400"></span>
-          <span>Keep Awake</span>
+        <button id="wakeLockBtn" onclick="toggleWakeLock()" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-bold rounded-lg border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 transition flex items-center gap-1.5 whitespace-nowrap" title="Prevent screen from sleeping while cooking">
+          <span id="wakeDot" class="w-2 h-2 rounded-full bg-stone-400 shrink-0"></span>
+          <span>Awake</span>
         </button>
-        <button onclick="copyShareUrl()" id="shareBtn" class="px-3 py-2 text-xs font-bold rounded-lg bg-orange-600 hover:bg-orange-700 text-white transition shadow-sm">
-          Share Formula
+        <button onclick="copyShareUrl()" id="shareBtn" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-bold rounded-lg bg-orange-600 hover:bg-orange-700 text-white transition shadow-sm whitespace-nowrap">
+          Share
         </button>
-        <button onclick="toggleTheme()" class="p-2 rounded-lg border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800" aria-label="Toggle Dark Mode">
+        <button onclick="toggleTheme()" class="px-2 py-1.5 rounded-lg border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs" aria-label="Toggle Dark Mode" title="Toggle Dark Mode">
           🌓
         </button>
       </div>
@@ -101,7 +101,7 @@
       <a href="privacy.html" class="hover:text-orange-600">Privacy Policy</a>
       <button onclick="openBugModal()" class="text-orange-600 hover:underline font-bold">Report a Bug / Feedback</button>
     </div>
-    <p>CulinaryLab — Free Science-Backed Culinary Calculators &amp; Kitchen Reference Guides</p>
+    <p>CulinaryLab v3.0 — Free Science-Backed Culinary Calculators &amp; Kitchen Reference Guides</p>
   </footer>
   <script src="app.js"></script>
 </body>

@@ -9,7 +9,8 @@ const CULINARY_CONFIG = {
   clarityProjectId: "",      // e.g. "abcd1234ef"
   adsenseClientId: "",       // e.g. "ca-pub-XXXXXXXXXXXXXXXX"
   supportEmail: "yositayar@gmail.com",
-  storageKey: "culinarylab_state_v2"
+  version: "3.0.0",
+  storageKey: "culinarylab_state_v3"
 };
 
 let isImperial = false;
@@ -231,7 +232,7 @@ function copyShareUrl() {
   const btn = document.getElementById("shareBtn");
   if (btn) {
     btn.textContent = "Copied!";
-    setTimeout(() => (btn.textContent = "Share Formula"), 1800);
+    setTimeout(() => (btn.textContent = "Share"), 1800);
   }
 }
 
