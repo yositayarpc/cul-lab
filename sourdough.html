@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
             mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
           }
         }
@@ -18,233 +20,181 @@
     }
   </script>
   <style>
+    body { background-color: #0F1115; color: #F4F4F5; background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px); background-size: 24px 24px; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
-    input[type="range"] { accent-color: #ea580c; height: 8px; border-radius: 999px; cursor: pointer; }
+    input[type="range"] { accent-color: #F59E0B; height: 8px; border-radius: 999px; cursor: pointer; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .card { background: #16191D; border: 1px solid #262B33; }
+    .ad-shell { background: #121519; border: 1px solid #20252C; }
   </style>
-  <title>Sourdough Calculator &amp; Starter Guide — True Hydration, Bulk Time &amp; Recipes | CulinaryLab</title>
-  <meta name="description" content="Calculate sourdough true hydration including levain flour/water, estimate bulk fermentation time by dough temperature, learn 7-day starter creation, and scale artisan recipes." />
+  <title>Sourdough Calculator &amp; Levain Hub | CulinaryLab</title>
+  <meta name="description" content="Calculate sourdough true hydration, bulk fermentation time, and use Cook Mode with auto-saved bake checklists." />
   <link rel="canonical" href="https://cul-lab.yositayarpc.workers.dev/sourdough.html" />
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "CulinaryLab Sourdough & Levain Calculator",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Web",
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-    "description": "Sourdough Baker's percentage calculator with true hydration tracking, bulk fermentation estimator, starter creation guide, and recipes."
-  }
-  </script>
 </head>
-<body class="bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100 antialiased">
-  <header class="sticky top-0 z-40 bg-white/95 dark:bg-stone-900/95 backdrop-blur border-b border-stone-200 dark:border-stone-800">
+<body class="antialiased">
+  <header class="sticky top-0 z-40 bg-[#0F1115]/92 backdrop-blur-md border-b border-zinc-800/80">
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-      <a href="index.html" class="flex items-center gap-2">
-        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-orange-600 text-white font-bold text-lg shadow-sm">⚗️</span>
-        <div>
-          <span class="font-extrabold text-lg tracking-tight">CulinaryLab</span>
-          <span class="hidden sm:inline-block ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400">Precision Kitchen Math</span>
+      <a href="index.html" class="flex items-center gap-2.5 group">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 text-zinc-950 font-extrabold text-sm shadow-md">CL</span>
+        <div class="leading-tight">
+          <span class="font-extrabold text-base sm:text-lg tracking-tight text-white group-hover:text-amber-400 transition">CulinaryLab</span>
+          <span class="hidden sm:inline-block ml-2 text-[10px] font-mono uppercase tracking-widest px-1.5 py-0.5 rounded bg-zinc-800/90 text-amber-400 border border-zinc-700/60">v4.0</span>
         </div>
       </a>
 
       <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-        <button id="unitToggle" onclick="toggleUnits()" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-bold rounded-lg border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 transition whitespace-nowrap" title="Switch Metric / Imperial">
+        <button id="unitToggle" onclick="toggleUnits()" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-mono font-bold rounded-lg bg-[#1C2026] border border-zinc-700 text-zinc-200 hover:border-amber-500/60 transition whitespace-nowrap">
           g / °C
         </button>
-        <button id="wakeLockBtn" onclick="toggleWakeLock()" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-bold rounded-lg border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 transition flex items-center gap-1.5 whitespace-nowrap" title="Prevent screen from sleeping while cooking">
-          <span id="wakeDot" class="w-2 h-2 rounded-full bg-stone-400 shrink-0"></span>
+        <button id="wakeLockBtn" onclick="toggleWakeLock()" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-bold rounded-lg bg-[#1C2026] border border-zinc-700 text-zinc-200 hover:border-amber-500/60 transition flex items-center gap-1.5 whitespace-nowrap">
+          <span id="wakeDot" class="w-2 h-2 rounded-full bg-zinc-500 shrink-0"></span>
           <span>Awake</span>
         </button>
-        <button onclick="copyShareUrl()" id="shareBtn" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-bold rounded-lg bg-orange-600 hover:bg-orange-700 text-white transition shadow-sm whitespace-nowrap">
+        <button onclick="copyShareUrl()" id="shareBtn" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-bold rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 transition shadow-sm whitespace-nowrap">
           Share
-        </button>
-        <button onclick="toggleTheme()" class="px-2 py-1.5 rounded-lg border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs" aria-label="Toggle Dark Mode" title="Toggle Dark Mode">
-          🌓
         </button>
       </div>
     </div>
 
     <nav class="max-w-6xl mx-auto px-4 flex gap-1.5 overflow-x-auto no-scrollbar pb-2.5" aria-label="Primary Navigation">
-      <a href="index.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">🏠 All Tools</a>
-      <a href="pizza.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">🍕 Pizza Dough</a>
-      <a href="sourdough.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-orange-600 text-white shadow-sm">🍞 Sourdough Hub</a>
-      <a href="sous-vide.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">🌡️ Sous Vide</a>
-      <a href="smoking.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">🔥 BBQ & Smoking</a>
-      <a href="peppers.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">🌶️ Chili & Scoville</a>
+      <a href="index.html" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap transition bg-[#1C2026] text-zinc-300 hover:bg-zinc-800 hover:text-white border border-zinc-800">Hub</a>
+      <a href="pizza.html" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap transition bg-[#1C2026] text-zinc-300 hover:bg-zinc-800 hover:text-white border border-zinc-800">Pizza</a>
+      <a href="sourdough.html" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap transition bg-amber-500 text-zinc-950 font-extrabold shadow-sm">Sourdough</a>
+      <a href="sous-vide.html" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap transition bg-[#1C2026] text-zinc-300 hover:bg-zinc-800 hover:text-white border border-zinc-800">Sous Vide</a>
+      <a href="smoking.html" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap transition bg-[#1C2026] text-zinc-300 hover:bg-zinc-800 hover:text-white border border-zinc-800">BBQ & Smoke</a>
+      <a href="peppers.html" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap transition bg-[#1C2026] text-zinc-300 hover:bg-zinc-800 hover:text-white border border-zinc-800">Chili & SHU</a>
     </nav>
   </header>
 
   <div class="max-w-6xl mx-auto px-4 pt-4">
-    <div class="w-full min-h-[90px] rounded-xl border border-dashed border-stone-300 dark:border-stone-800 bg-stone-100/60 dark:bg-stone-900/40 flex items-center justify-center text-[11px] uppercase tracking-wider text-stone-400">
-      Advertisement Slot (728×90 / Responsive Leaderboard — Zero Layout Shift)
+    <div class="ad-shell w-full min-h-[72px] rounded-xl flex items-center justify-center text-[10px] font-mono uppercase tracking-widest text-zinc-600">
+      Sponsor Slot · Responsive 728×90
     </div>
   </div>
-  <main class="max-w-6xl mx-auto px-4 py-6 space-y-8">
-    <section class="grid lg:grid-cols-12 gap-6 items-start">
-      <div class="lg:col-span-7 bg-white dark:bg-stone-900 rounded-2xl p-6 border border-stone-200 dark:border-stone-800 shadow-sm space-y-5">
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+    <section class="grid lg:grid-cols-12 gap-5 items-start">
+      <div class="lg:col-span-7 card rounded-2xl p-6 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h1 class="text-xl sm:text-2xl font-extrabold">Sourdough &amp; Levain Formula Calculator</h1>
-          <div class="flex items-center gap-2">
-            <select id="sdRecipePreset" onchange="applySourdoughPreset()" class="text-xs font-bold px-3 py-2 rounded-lg bg-stone-100 dark:bg-stone-800 border border-stone-300 dark:border-stone-700">
-              <option value="country">Country Boule (75% Hyd)</option>
-              <option value="ciabatta">High-Hydration Ciabatta (82% Hyd)</option>
-              <option value="rye">25% Whole Rye Batard (78% Hyd)</option>
-              <option value="baguette">Sourdough Baguette (72% Hyd)</option>
-            </select>
-            <button onclick="CulinaryStorage.resetPage()" class="text-xs font-bold px-2.5 py-2 rounded-lg border border-stone-300 dark:border-stone-700 text-stone-500 hover:text-orange-600" title="Reset saved values">Reset</button>
-          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-white">Sourdough &amp; Levain</h1>
+          <button onclick="CulinaryStorage.resetPage()" class="text-xs font-mono text-zinc-500 hover:text-amber-400">Reset</button>
+        </div>
+
+        <div id="sdChips" class="flex flex-wrap gap-2">
+          <button onclick="applySdPreset(75, 20, this)" class="px-3 py-2 rounded-lg border text-xs font-bold bg-amber-500 text-zinc-950 border-amber-500">Country Boule (75%)</button>
+          <button onclick="applySdPreset(82, 22, this)" class="px-3 py-2 rounded-lg border text-xs font-bold bg-[#1C2026] text-zinc-300 border-zinc-700/80">Ciabatta (82%)</button>
+          <button onclick="applySdPreset(78, 20, this)" class="px-3 py-2 rounded-lg border text-xs font-bold bg-[#1C2026] text-zinc-300 border-zinc-700/80">Whole Rye (78%)</button>
+          <button onclick="applySdPreset(72, 18, this)" class="px-3 py-2 rounded-lg border text-xs font-bold bg-[#1C2026] text-zinc-300 border-zinc-700/80">Baguette (72%)</button>
         </div>
 
         <div class="grid sm:grid-cols-2 gap-4">
-          <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-stone-800/60">
-            <div class="flex justify-between text-xs font-bold text-stone-500 mb-2">
-              <span>MAIN FLOUR</span>
-              <span id="lblSdFlour" class="text-stone-900 dark:text-white tabular-nums">500 g</span>
-            </div>
+          <div class="p-4 rounded-xl bg-[#111418] border border-zinc-800/80">
+            <div class="flex justify-between text-xs font-mono text-zinc-400 mb-2"><span>MAIN FLOUR</span><span id="lblSdFlour" class="text-white font-bold">500 g</span></div>
             <div class="flex items-center gap-2">
-              <button onclick="stepInput('sdFlour', -50)" class="w-11 h-11 rounded-xl bg-white dark:bg-stone-700 border border-stone-300 dark:border-stone-600 font-bold text-lg">−</button>
+              <button onclick="stepInput('sdFlour', -50)" class="w-12 h-12 rounded-xl bg-[#1C2026] border border-zinc-700 font-bold text-lg">−</button>
               <input id="sdFlour" type="range" min="250" max="3000" step="25" value="500" oninput="recalcPage()" class="flex-1" />
-              <button onclick="stepInput('sdFlour', 50)" class="w-11 h-11 rounded-xl bg-white dark:bg-stone-700 border border-stone-300 dark:border-stone-600 font-bold text-lg">+</button>
+              <button onclick="stepInput('sdFlour', 50)" class="w-12 h-12 rounded-xl bg-[#1C2026] border border-zinc-700 font-bold text-lg">+</button>
             </div>
           </div>
-
-          <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-stone-800/60">
-            <div class="flex justify-between text-xs font-bold text-stone-500 mb-2">
-              <span>ADDED WATER %</span>
-              <span id="lblSdHyd" class="text-orange-600 font-extrabold tabular-nums">75%</span>
-            </div>
+          <div class="p-4 rounded-xl bg-[#111418] border border-zinc-800/80">
+            <div class="flex justify-between text-xs font-mono text-zinc-400 mb-2"><span>WATER %</span><span id="lblSdHyd" class="text-amber-400 font-bold">75%</span></div>
             <div class="flex items-center gap-2">
-              <button onclick="stepInput('sdHyd', -1)" class="w-11 h-11 rounded-xl bg-white dark:bg-stone-700 border border-stone-300 dark:border-stone-600 font-bold text-lg">−</button>
+              <button onclick="stepInput('sdHyd', -1)" class="w-12 h-12 rounded-xl bg-[#1C2026] border border-zinc-700 font-bold text-lg">−</button>
               <input id="sdHyd" type="range" min="60" max="92" value="75" oninput="recalcPage()" class="flex-1" />
-              <button onclick="stepInput('sdHyd', 1)" class="w-11 h-11 rounded-xl bg-white dark:bg-stone-700 border border-stone-300 dark:border-stone-600 font-bold text-lg">+</button>
+              <button onclick="stepInput('sdHyd', 1)" class="w-12 h-12 rounded-xl bg-[#1C2026] border border-zinc-700 font-bold text-lg">+</button>
             </div>
           </div>
-
-          <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-stone-800/60">
-            <div class="flex justify-between text-xs font-bold text-stone-500 mb-2">
-              <span>INOCULATION (LEVAIN %)</span>
-              <span id="lblSdLevain" class="text-stone-900 dark:text-white tabular-nums">20%</span>
-            </div>
+          <div class="p-4 rounded-xl bg-[#111418] border border-zinc-800/80">
+            <div class="flex justify-between text-xs font-mono text-zinc-400 mb-2"><span>LEVAIN %</span><span id="lblSdLevain" class="text-white font-bold">20%</span></div>
             <div class="flex items-center gap-2">
-              <button onclick="stepInput('sdLevain', -2)" class="w-11 h-11 rounded-xl bg-white dark:bg-stone-700 border border-stone-300 dark:border-stone-600 font-bold text-lg">−</button>
+              <button onclick="stepInput('sdLevain', -2)" class="w-12 h-12 rounded-xl bg-[#1C2026] border border-zinc-700 font-bold text-lg">−</button>
               <input id="sdLevain" type="range" min="5" max="35" value="20" oninput="recalcPage()" class="flex-1" />
-              <button onclick="stepInput('sdLevain', 2)" class="w-11 h-11 rounded-xl bg-white dark:bg-stone-700 border border-stone-300 dark:border-stone-600 font-bold text-lg">+</button>
+              <button onclick="stepInput('sdLevain', 2)" class="w-12 h-12 rounded-xl bg-[#1C2026] border border-zinc-700 font-bold text-lg">+</button>
             </div>
           </div>
-
-          <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-stone-800/60">
-            <div class="flex justify-between text-xs font-bold text-stone-500 mb-2">
-              <span>DOUGH TEMP (°C)</span>
-              <span id="lblSdTemp" class="text-stone-900 dark:text-white tabular-nums">25°C</span>
-            </div>
+          <div class="p-4 rounded-xl bg-[#111418] border border-zinc-800/80">
+            <div class="flex justify-between text-xs font-mono text-zinc-400 mb-2"><span>DOUGH TEMP</span><span id="lblSdTemp" class="text-white font-bold">25°C</span></div>
             <div class="flex items-center gap-2">
-              <button onclick="stepInput('sdTemp', -1)" class="w-11 h-11 rounded-xl bg-white dark:bg-stone-700 border border-stone-300 dark:border-stone-600 font-bold text-lg">−</button>
+              <button onclick="stepInput('sdTemp', -1)" class="w-12 h-12 rounded-xl bg-[#1C2026] border border-zinc-700 font-bold text-lg">−</button>
               <input id="sdTemp" type="range" min="18" max="30" value="25" oninput="recalcPage()" class="flex-1" />
-              <button onclick="stepInput('sdTemp', 1)" class="w-11 h-11 rounded-xl bg-white dark:bg-stone-700 border border-stone-300 dark:border-stone-600 font-bold text-lg">+</button>
+              <button onclick="stepInput('sdTemp', 1)" class="w-12 h-12 rounded-xl bg-[#1C2026] border border-zinc-700 font-bold text-lg">+</button>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="lg:col-span-5 bg-stone-900 text-white rounded-2xl p-6 shadow-lg space-y-4">
-        <div class="border-b border-stone-800 pb-3">
-          <span class="text-xs uppercase tracking-wider text-orange-400 font-bold">Total Dough Weight: <span id="outSdTotal" class="tabular-nums">985 g</span></span>
-          <h2 class="text-lg font-extrabold mt-0.5">Est. Bulk Fermentation: <span id="outSdBulk" class="text-amber-400 tabular-nums">4.5 – 5.5 hrs</span></h2>
+      <div class="lg:col-span-5 card rounded-2xl p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-400">Est. Bulk: <span id="outSdBulk">4.5 – 5.5 hrs</span></span>
+            <h2 class="text-xl font-extrabold text-white">Total: <span id="outSdTotal" class="font-mono tabular-nums">985 g</span></h2>
+          </div>
+          <button onclick="openCookMode()" class="px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition">Cook Mode</button>
         </div>
         <div class="space-y-2.5">
-          <div class="flex justify-between py-1.5 border-b border-stone-800 tabular-nums"><span class="text-stone-300">Bread / Main Flour</span><strong id="outSdFlour" class="text-xl">500 g</strong></div>
-          <div class="flex justify-between py-1.5 border-b border-stone-800 tabular-nums"><span class="text-stone-300">Water (Autolyse + Mix)</span><strong id="outSdWater" class="text-xl text-sky-400">375 g</strong></div>
-          <div class="flex justify-between py-1.5 border-b border-stone-800 tabular-nums"><span class="text-stone-300">Ripe Levain (100% Hyd)</span><strong id="outSdLevain" class="text-xl text-amber-400">100 g</strong></div>
-          <div class="flex justify-between py-1.5 tabular-nums"><span class="text-stone-300">Fine Sea Salt (2.0%)</span><strong id="outSdSalt" class="text-lg">10 g</strong></div>
+          <div class="flex justify-between py-2 border-b border-zinc-800/70"><span class="text-zinc-300 text-sm">Main Flour</span><strong id="outSdFlour" class="font-mono text-xl text-white">500 g</strong></div>
+          <div class="flex justify-between py-2 border-b border-zinc-800/70"><span class="text-zinc-300 text-sm">Water</span><strong id="outSdWater" class="font-mono text-xl text-sky-400">375 g</strong></div>
+          <div class="flex justify-between py-2 border-b border-zinc-800/70"><span class="text-zinc-300 text-sm">Ripe Levain (100% Hyd)</span><strong id="outSdLevain" class="font-mono text-xl text-amber-400">100 g</strong></div>
+          <div class="flex justify-between py-2"><span class="text-zinc-300 text-sm">Salt (2.0%)</span><strong id="outSdSalt" class="font-mono text-lg text-zinc-100">10 g</strong></div>
         </div>
-        <p class="text-xs text-stone-400 pt-1">True Total Hydration (including levain flour &amp; water): <strong id="outTrueHyd" class="text-stone-200">77.3%</strong></p>
+        <p class="text-[11px] font-mono text-zinc-500">True Total Hydration: <strong id="outTrueHyd" class="text-zinc-200">77.3%</strong></p>
       </div>
     </section>
 
-    <section class="bg-white dark:bg-stone-900 rounded-2xl p-6 sm:p-8 border border-stone-200 dark:border-stone-800 space-y-6">
-      <h2 class="text-2xl font-extrabold">Complete Sourdough Guide: Making, Handling &amp; Culture Types</h2>
-      <div class="grid md:grid-cols-3 gap-6 text-sm">
-        <div class="p-5 rounded-xl bg-stone-50 dark:bg-stone-800/60 space-y-2.5">
-          <h3 class="font-extrabold text-base text-orange-600">1. Starter Culture Taxonomy</h3>
-          <ul class="space-y-2 text-stone-600 dark:text-stone-300">
-            <li><strong>Liquid Levain (100% Hydration):</strong> Equal parts flour and water by weight. Promotes lactic acid bacteria (yogurt/creamy notes) and extensible open-crumb structure.</li>
-            <li><strong>Pasta Madre / Lievito Madre (45–50% Hydration):</strong> Stiff Italian starter bound in cloth or submerged in water. Favors wild yeast over acetic acid, producing sweet, non-sour brioche, panettone, and pizza.</li>
-            <li><strong>Whole Rye Starter (100% Hydration):</strong> Rich in pentosans and amylase enzymes; ferments up to 2× faster than white wheat and thrives at cooler temperatures.</li>
-          </ul>
-        </div>
-
-        <div class="p-5 rounded-xl bg-stone-50 dark:bg-stone-800/60 space-y-2.5">
-          <h3 class="font-extrabold text-base text-orange-600">2. 7-Day Starter Creation Protocol</h3>
-          <ul class="space-y-2 text-stone-600 dark:text-stone-300">
-            <li><strong>Days 1–2 (Activation):</strong> Whisk 50g organic whole rye/wheat + 50g chlorine-free water at 26°C. Cover loosely for 24h.</li>
-            <li><strong>Days 3–4 (False Rise Purge):</strong> Discard 80%; feed 1:2:2 (25g seed : 50g bread flour : 50g water) every 12h as Leuconostoc bacteria give way to wild yeast.</li>
-            <li><strong>Days 5–7 (Peak Strengthening):</strong> Feed 1:3:3 twice daily until the culture triples within 4–5 hours with a domed surface and sweet, fruity aroma.</li>
-          </ul>
-        </div>
-
-        <div class="p-5 rounded-xl bg-stone-50 dark:bg-stone-800/60 space-y-3">
-          <h3 class="font-extrabold text-base text-orange-600">3. Kitchen Handling Checklist (Auto-Saved)</h3>
-          <div class="space-y-2.5 text-stone-700 dark:text-stone-200">
-            <label class="flex items-start gap-2.5 cursor-pointer"><input id="chkSd1" type="checkbox" class="mt-0.5 w-5 h-5 accent-orange-600 rounded" /> <span><strong>Autolyse (45–60 min):</strong> Mix flour &amp; water only to hydrate glutenin/gliadin before adding salt.</span></label>
-            <label class="flex items-start gap-2.5 cursor-pointer"><input id="chkSd2" type="checkbox" class="mt-0.5 w-5 h-5 accent-orange-600 rounded" /> <span><strong>Inoculation &amp; Bassinage:</strong> Rubaud-mix ripe levain and salt for 5 minutes until smooth.</span></label>
-            <label class="flex items-start gap-2.5 cursor-pointer"><input id="chkSd3" type="checkbox" class="mt-0.5 w-5 h-5 accent-orange-600 rounded" /> <span><strong>4× Coil Folds:</strong> Perform gentle coil folds every 30 min during the first 2 hours of bulk.</span></label>
-            <label class="flex items-start gap-2.5 cursor-pointer"><input id="chkSd4" type="checkbox" class="mt-0.5 w-5 h-5 accent-orange-600 rounded" /> <span><strong>Cold Retard (12–16h @ 4°C):</strong> Shape into banneton and retard overnight for blistered crust &amp; easy scoring.</span></label>
-          </div>
-        </div>
+    <section class="card rounded-2xl p-6 space-y-3 text-sm">
+      <h2 class="text-lg font-extrabold text-white">Bake Checklist (Auto-Saved)</h2>
+      <div class="grid sm:grid-cols-2 gap-3 text-zinc-300">
+        <label class="flex items-start gap-2.5 cursor-pointer p-3 rounded-xl bg-[#111418] border border-zinc-800"><input id="chkSd1" type="checkbox" class="mt-0.5 w-5 h-5 accent-amber-500" /> <span><strong>Autolyse:</strong> Mix flour + water, rest 45m.</span></label>
+        <label class="flex items-start gap-2.5 cursor-pointer p-3 rounded-xl bg-[#111418] border border-zinc-800"><input id="chkSd2" type="checkbox" class="mt-0.5 w-5 h-5 accent-amber-500" /> <span><strong>Inoculate:</strong> Mix levain + salt until smooth.</span></label>
+        <label class="flex items-start gap-2.5 cursor-pointer p-3 rounded-xl bg-[#111418] border border-zinc-800"><input id="chkSd3" type="checkbox" class="mt-0.5 w-5 h-5 accent-amber-500" /> <span><strong>Coil Folds:</strong> 4× folds, every 30 min.</span></label>
+        <label class="flex items-start gap-2.5 cursor-pointer p-3 rounded-xl bg-[#111418] border border-zinc-800"><input id="chkSd4" type="checkbox" class="mt-0.5 w-5 h-5 accent-amber-500" /> <span><strong>Cold Retard:</strong> Shape, 12–16h @ 4°C.</span></label>
       </div>
     </section>
   </main>
-  <div class="max-w-6xl mx-auto px-4 pb-6">
-    <div class="w-full min-h-[250px] rounded-2xl border border-dashed border-stone-300 dark:border-stone-800 bg-stone-100/60 dark:bg-stone-900/40 flex items-center justify-center text-xs uppercase tracking-wider text-stone-400">
-      Advertisement Slot (Responsive In-Content Rectangle — Fixed Min-Height Prevents Layout Shift)
+  <div class="max-w-6xl mx-auto px-4 pb-6 pt-2">
+    <div class="ad-shell w-full min-h-[160px] rounded-2xl flex items-center justify-center text-[11px] font-mono uppercase tracking-widest text-zinc-600">
+      Sponsor Slot · Responsive Rectangle
     </div>
   </div>
 
-  <footer class="border-t border-stone-200 dark:border-stone-800 py-8 text-center text-xs text-stone-500 space-y-3">
-    <div class="flex flex-wrap justify-center gap-4 font-bold text-stone-700 dark:text-stone-300">
-      <a href="index.html" class="hover:text-orange-600">Home</a>
-      <a href="pizza.html" class="hover:text-orange-600">Pizza Calculator</a>
-      <a href="sourdough.html" class="hover:text-orange-600">Sourdough Hub</a>
-      <a href="sous-vide.html" class="hover:text-orange-600">Sous Vide</a>
-      <a href="smoking.html" class="hover:text-orange-600">BBQ &amp; Smoking</a>
-      <a href="peppers.html" class="hover:text-orange-600">Chili &amp; Scoville</a>
-      <a href="about.html" class="hover:text-orange-600">About &amp; Methodology</a>
-      <a href="privacy.html" class="hover:text-orange-600">Privacy Policy</a>
-      <button onclick="openBugModal()" class="text-orange-600 hover:underline font-bold">Report a Bug / Feedback</button>
+  <footer class="border-t border-zinc-800/80 py-8 text-center text-xs text-zinc-500 space-y-3">
+    <div class="flex flex-wrap justify-center gap-x-5 gap-y-2 font-semibold text-zinc-400">
+      <a href="index.html" class="hover:text-amber-400 transition">Hub</a>
+      <a href="pizza.html" class="hover:text-amber-400 transition">Pizza</a>
+      <a href="sourdough.html" class="hover:text-amber-400 transition">Sourdough</a>
+      <a href="sous-vide.html" class="hover:text-amber-400 transition">Sous Vide</a>
+      <a href="smoking.html" class="hover:text-amber-400 transition">BBQ &amp; Smoke</a>
+      <a href="peppers.html" class="hover:text-amber-400 transition">Chili &amp; SHU</a>
+      <a href="about.html" class="hover:text-amber-400 transition">Methodology</a>
+      <a href="privacy.html" class="hover:text-amber-400 transition">Privacy</a>
+      <button onclick="openBugModal()" class="text-amber-400 hover:underline font-bold">Feedback / Bug</button>
     </div>
-    <p>CulinaryLab v3.0 — Free Science-Backed Culinary Calculators &amp; Kitchen Reference Guides</p>
+    <p class="font-mono text-[11px] text-zinc-600">CulinaryLab v4.0 — Precision Kitchen Math</p>
   </footer>
   <script src="app.js"></script>
   <script>
-    function applySourdoughPreset() {
-      const v = document.getElementById('sdRecipePreset').value;
-      const map = { country: [75, 20], ciabatta: [82, 22], rye: [78, 20], baguette: [72, 18] }[v];
-      if (!map) return;
-      document.getElementById('sdHyd').value = map[0];
-      document.getElementById('sdLevain').value = map[1];
+    let lastSdItems = [];
+    function applySdPreset(h, l, btn) {
+      setActiveChip('sdChips', btn);
+      document.getElementById('sdHyd').value = h;
+      document.getElementById('sdLevain').value = l;
       CulinaryStorage.persistInputs();
       recalcPage();
     }
-
     function recalcPage() {
       const flour = +document.getElementById('sdFlour').value;
       const hyd = +document.getElementById('sdHyd').value;
       const levPct = +document.getElementById('sdLevain').value;
       const temp = +document.getElementById('sdTemp').value;
-
       document.getElementById('lblSdFlour').textContent = fmtW(flour);
       document.getElementById('lblSdHyd').textContent = hyd + '%';
       document.getElementById('lblSdLevain').textContent = levPct + '%';
       document.getElementById('lblSdTemp').textContent = fmtT(temp);
-
       const water = flour * (hyd / 100);
       const levain = flour * (levPct / 100);
       const salt = flour * 0.02;
       const total = flour + water + levain + salt;
       const trueHyd = ((water + levain * 0.5) / (flour + levain * 0.5)) * 100;
-
       const baseHrs = 5.0 * (20 / levPct) * Math.pow(1.14, 25 - temp);
       document.getElementById('outSdTotal').textContent = fmtW(total);
       document.getElementById('outSdFlour').textContent = fmtW(flour);
@@ -252,8 +202,15 @@
       document.getElementById('outSdLevain').textContent = fmtW(levain);
       document.getElementById('outSdSalt').textContent = fmtW(salt);
       document.getElementById('outTrueHyd').textContent = trueHyd.toFixed(1) + '%';
-      document.getElementById('outSdBulk').textContent = `${Math.max(2, baseHrs - 0.5).toFixed(1)} – ${(baseHrs + 0.5).toFixed(1)} hrs`;
+      document.getElementById('outSdBulk').textContent = `${Math.max(2, baseHrs - 0.5).toFixed(1)}–${(baseHrs + 0.5).toFixed(1)} hrs`;
+      lastSdItems = [
+        { label: 'Main Flour', value: fmtW(flour) },
+        { label: 'Water', value: fmtW(water) },
+        { label: 'Ripe Levain', value: fmtW(levain) },
+        { label: 'Fine Sea Salt', value: fmtW(salt) }
+      ];
     }
+    function getCookModeItems() { return { title: 'Sourdough Formula', items: lastSdItems }; }
   </script>
 </body>
 </html>

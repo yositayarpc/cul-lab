@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
             mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
           }
         }
@@ -18,90 +20,83 @@
     }
   </script>
   <style>
+    body { background-color: #0F1115; color: #F4F4F5; background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px); background-size: 24px 24px; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
-    input[type="range"] { accent-color: #ea580c; height: 8px; border-radius: 999px; cursor: pointer; }
+    input[type="range"] { accent-color: #F59E0B; height: 8px; border-radius: 999px; cursor: pointer; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .card { background: #16191D; border: 1px solid #262B33; }
+    .ad-shell { background: #121519; border: 1px solid #20252C; }
   </style>
-  <title>About &amp; Culinary Science Methodology | CulinaryLab</title>
-  <meta name="description" content="Learn about CulinaryLab's mission, food-science equations, Baker's percentage standards, and USDA thermal pasteurization references." />
+  <title>Methodology &amp; Food Safety | CulinaryLab</title>
   <link rel="canonical" href="https://cul-lab.yositayarpc.workers.dev/about.html" />
 </head>
-<body class="bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100 antialiased">
-  <header class="sticky top-0 z-40 bg-white/95 dark:bg-stone-900/95 backdrop-blur border-b border-stone-200 dark:border-stone-800">
+<body class="antialiased">
+  <header class="sticky top-0 z-40 bg-[#0F1115]/92 backdrop-blur-md border-b border-zinc-800/80">
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-      <a href="index.html" class="flex items-center gap-2">
-        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-orange-600 text-white font-bold text-lg shadow-sm">⚗️</span>
-        <div>
-          <span class="font-extrabold text-lg tracking-tight">CulinaryLab</span>
-          <span class="hidden sm:inline-block ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400">Precision Kitchen Math</span>
+      <a href="index.html" class="flex items-center gap-2.5 group">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 text-zinc-950 font-extrabold text-sm shadow-md">CL</span>
+        <div class="leading-tight">
+          <span class="font-extrabold text-base sm:text-lg tracking-tight text-white group-hover:text-amber-400 transition">CulinaryLab</span>
+          <span class="hidden sm:inline-block ml-2 text-[10px] font-mono uppercase tracking-widest px-1.5 py-0.5 rounded bg-zinc-800/90 text-amber-400 border border-zinc-700/60">v4.0</span>
         </div>
       </a>
 
       <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-        <button id="unitToggle" onclick="toggleUnits()" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-bold rounded-lg border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 transition whitespace-nowrap" title="Switch Metric / Imperial">
+        <button id="unitToggle" onclick="toggleUnits()" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-mono font-bold rounded-lg bg-[#1C2026] border border-zinc-700 text-zinc-200 hover:border-amber-500/60 transition whitespace-nowrap">
           g / °C
         </button>
-        <button id="wakeLockBtn" onclick="toggleWakeLock()" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-bold rounded-lg border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 transition flex items-center gap-1.5 whitespace-nowrap" title="Prevent screen from sleeping while cooking">
-          <span id="wakeDot" class="w-2 h-2 rounded-full bg-stone-400 shrink-0"></span>
+        <button id="wakeLockBtn" onclick="toggleWakeLock()" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-bold rounded-lg bg-[#1C2026] border border-zinc-700 text-zinc-200 hover:border-amber-500/60 transition flex items-center gap-1.5 whitespace-nowrap">
+          <span id="wakeDot" class="w-2 h-2 rounded-full bg-zinc-500 shrink-0"></span>
           <span>Awake</span>
         </button>
-        <button onclick="copyShareUrl()" id="shareBtn" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-bold rounded-lg bg-orange-600 hover:bg-orange-700 text-white transition shadow-sm whitespace-nowrap">
+        <button onclick="copyShareUrl()" id="shareBtn" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-bold rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 transition shadow-sm whitespace-nowrap">
           Share
-        </button>
-        <button onclick="toggleTheme()" class="px-2 py-1.5 rounded-lg border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs" aria-label="Toggle Dark Mode" title="Toggle Dark Mode">
-          🌓
         </button>
       </div>
     </div>
 
     <nav class="max-w-6xl mx-auto px-4 flex gap-1.5 overflow-x-auto no-scrollbar pb-2.5" aria-label="Primary Navigation">
-      <a href="index.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">🏠 All Tools</a>
-      <a href="pizza.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">🍕 Pizza Dough</a>
-      <a href="sourdough.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">🍞 Sourdough Hub</a>
-      <a href="sous-vide.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">🌡️ Sous Vide</a>
-      <a href="smoking.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">🔥 BBQ & Smoking</a>
-      <a href="peppers.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">🌶️ Chili & Scoville</a>
+      <a href="index.html" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap transition bg-[#1C2026] text-zinc-300 hover:bg-zinc-800 hover:text-white border border-zinc-800">Hub</a>
+      <a href="pizza.html" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap transition bg-[#1C2026] text-zinc-300 hover:bg-zinc-800 hover:text-white border border-zinc-800">Pizza</a>
+      <a href="sourdough.html" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap transition bg-[#1C2026] text-zinc-300 hover:bg-zinc-800 hover:text-white border border-zinc-800">Sourdough</a>
+      <a href="sous-vide.html" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap transition bg-[#1C2026] text-zinc-300 hover:bg-zinc-800 hover:text-white border border-zinc-800">Sous Vide</a>
+      <a href="smoking.html" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap transition bg-[#1C2026] text-zinc-300 hover:bg-zinc-800 hover:text-white border border-zinc-800">BBQ & Smoke</a>
+      <a href="peppers.html" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap transition bg-[#1C2026] text-zinc-300 hover:bg-zinc-800 hover:text-white border border-zinc-800">Chili & SHU</a>
     </nav>
   </header>
 
   <div class="max-w-6xl mx-auto px-4 pt-4">
-    <div class="w-full min-h-[90px] rounded-xl border border-dashed border-stone-300 dark:border-stone-800 bg-stone-100/60 dark:bg-stone-900/40 flex items-center justify-center text-[11px] uppercase tracking-wider text-stone-400">
-      Advertisement Slot (728×90 / Responsive Leaderboard — Zero Layout Shift)
+    <div class="ad-shell w-full min-h-[72px] rounded-xl flex items-center justify-center text-[10px] font-mono uppercase tracking-widest text-zinc-600">
+      Sponsor Slot · Responsive 728×90
     </div>
   </div>
-  <main class="max-w-4xl mx-auto px-4 py-8 space-y-6">
-    <article class="bg-white dark:bg-stone-900 rounded-2xl p-6 sm:p-8 border border-stone-200 dark:border-stone-800 space-y-5 leading-relaxed">
-      <h1 class="text-3xl font-extrabold">About CulinaryLab</h1>
-      <p class="text-stone-600 dark:text-stone-300"><strong>CulinaryLab</strong> was built by engineers and passionate home bakers to replace bloated, pop-up-ridden recipe blogs with fast, distraction-free, scientifically accurate kitchen calculators.</p>
-      <h2 class="text-xl font-extrabold pt-2">Our Modeling Standards</h2>
-      <ul class="list-disc pl-5 space-y-2 text-sm text-stone-600 dark:text-stone-300">
-        <li><strong>Baking &amp; Sourdough:</strong> All dough formulas use strict Baker's Percentages (total flour = 100%) and calculate true total hydration by decomposing preferments (Poolish, Biga, and 100%-hydration Levain) into their constituent flour and water weights.</li>
-        <li><strong>Sous Vide Food Safety:</strong> Core heating times follow Fourier heat-conduction approximations by slab vs. cylinder geometry, paired with USDA Appendix A &amp; Douglas Baldwin pathogen reduction tables.</li>
-        <li><strong>Fermentation &amp; Curing:</strong> Both BBQ dry-brining and lacto-fermentation salinity percentages are computed against total substrate weight to guarantee reproducible, food-safe results.</li>
-      </ul>
-      <p class="text-xs text-stone-500 pt-4">Disclaimer: CulinaryLab calculators are provided for educational and culinary planning purposes. Always verify internal meat temperatures with a calibrated instant-read thermometer and test fermented hot sauces with a calibrated pH meter (target pH &lt; 3.8).</p>
+  <main class="max-w-4xl mx-auto px-4 py-8">
+    <article class="card rounded-2xl p-6 sm:p-8 space-y-4 text-sm text-zinc-300 leading-relaxed">
+      <h1 class="text-3xl font-extrabold text-white">Methodology &amp; Food Safety</h1>
+      <p><strong>CulinaryLab</strong> builds crisp, zero-bloat culinary calculators grounded in Baker's Percentages, Fourier heat-conduction curves, USDA pasteurization standards, and total-weight equilibrium curing.</p>
+      <p class="text-xs text-zinc-500 pt-2">Verify internal meat temperatures with a calibrated instant-read thermometer and fermented hot sauces with a pH meter (target pH &lt; 3.8).</p>
     </article>
   </main>
-  <div class="max-w-6xl mx-auto px-4 pb-6">
-    <div class="w-full min-h-[250px] rounded-2xl border border-dashed border-stone-300 dark:border-stone-800 bg-stone-100/60 dark:bg-stone-900/40 flex items-center justify-center text-xs uppercase tracking-wider text-stone-400">
-      Advertisement Slot (Responsive In-Content Rectangle — Fixed Min-Height Prevents Layout Shift)
+  <div class="max-w-6xl mx-auto px-4 pb-6 pt-2">
+    <div class="ad-shell w-full min-h-[160px] rounded-2xl flex items-center justify-center text-[11px] font-mono uppercase tracking-widest text-zinc-600">
+      Sponsor Slot · Responsive Rectangle
     </div>
   </div>
 
-  <footer class="border-t border-stone-200 dark:border-stone-800 py-8 text-center text-xs text-stone-500 space-y-3">
-    <div class="flex flex-wrap justify-center gap-4 font-bold text-stone-700 dark:text-stone-300">
-      <a href="index.html" class="hover:text-orange-600">Home</a>
-      <a href="pizza.html" class="hover:text-orange-600">Pizza Calculator</a>
-      <a href="sourdough.html" class="hover:text-orange-600">Sourdough Hub</a>
-      <a href="sous-vide.html" class="hover:text-orange-600">Sous Vide</a>
-      <a href="smoking.html" class="hover:text-orange-600">BBQ &amp; Smoking</a>
-      <a href="peppers.html" class="hover:text-orange-600">Chili &amp; Scoville</a>
-      <a href="about.html" class="hover:text-orange-600">About &amp; Methodology</a>
-      <a href="privacy.html" class="hover:text-orange-600">Privacy Policy</a>
-      <button onclick="openBugModal()" class="text-orange-600 hover:underline font-bold">Report a Bug / Feedback</button>
+  <footer class="border-t border-zinc-800/80 py-8 text-center text-xs text-zinc-500 space-y-3">
+    <div class="flex flex-wrap justify-center gap-x-5 gap-y-2 font-semibold text-zinc-400">
+      <a href="index.html" class="hover:text-amber-400 transition">Hub</a>
+      <a href="pizza.html" class="hover:text-amber-400 transition">Pizza</a>
+      <a href="sourdough.html" class="hover:text-amber-400 transition">Sourdough</a>
+      <a href="sous-vide.html" class="hover:text-amber-400 transition">Sous Vide</a>
+      <a href="smoking.html" class="hover:text-amber-400 transition">BBQ &amp; Smoke</a>
+      <a href="peppers.html" class="hover:text-amber-400 transition">Chili &amp; SHU</a>
+      <a href="about.html" class="hover:text-amber-400 transition">Methodology</a>
+      <a href="privacy.html" class="hover:text-amber-400 transition">Privacy</a>
+      <button onclick="openBugModal()" class="text-amber-400 hover:underline font-bold">Feedback / Bug</button>
     </div>
-    <p>CulinaryLab v3.0 — Free Science-Backed Culinary Calculators &amp; Kitchen Reference Guides</p>
+    <p class="font-mono text-[11px] text-zinc-600">CulinaryLab v4.0 — Precision Kitchen Math</p>
   </footer>
   <script src="app.js"></script>
 </body>

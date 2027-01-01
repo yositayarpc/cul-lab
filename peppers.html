@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
             mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
           }
         }
@@ -18,171 +20,175 @@
     }
   </script>
   <style>
+    body { background-color: #0F1115; color: #F4F4F5; background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px); background-size: 24px 24px; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
-    input[type="range"] { accent-color: #ea580c; height: 8px; border-radius: 999px; cursor: pointer; }
+    input[type="range"] { accent-color: #F59E0B; height: 8px; border-radius: 999px; cursor: pointer; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .card { background: #16191D; border: 1px solid #262B33; }
+    .ad-shell { background: #121519; border: 1px solid #20252C; }
   </style>
-  <title>Chili Scoville Dilution &amp; Lacto-Fermentation Brine Calculator | CulinaryLab</title>
-  <meta name="description" content="Calculate final Scoville Heat Units (SHU) for hot sauces, total-weight 2%-5% salinity for lacto-fermented chili mash, and dehydrated chili powder yields." />
+  <title>Chili Scoville Dilution &amp; Ferment Brine | CulinaryLab</title>
+  <meta name="description" content="Calculate final hot sauce SHU with a live Scoville meter, total-weight lacto-fermentation salinity, and dehydrated chili powder yield." />
   <link rel="canonical" href="https://cul-lab.yositayarpc.workers.dev/peppers.html" />
 </head>
-<body class="bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100 antialiased">
-  <header class="sticky top-0 z-40 bg-white/95 dark:bg-stone-900/95 backdrop-blur border-b border-stone-200 dark:border-stone-800">
+<body class="antialiased">
+  <header class="sticky top-0 z-40 bg-[#0F1115]/92 backdrop-blur-md border-b border-zinc-800/80">
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-      <a href="index.html" class="flex items-center gap-2">
-        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-orange-600 text-white font-bold text-lg shadow-sm">⚗️</span>
-        <div>
-          <span class="font-extrabold text-lg tracking-tight">CulinaryLab</span>
-          <span class="hidden sm:inline-block ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400">Precision Kitchen Math</span>
+      <a href="index.html" class="flex items-center gap-2.5 group">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 text-zinc-950 font-extrabold text-sm shadow-md">CL</span>
+        <div class="leading-tight">
+          <span class="font-extrabold text-base sm:text-lg tracking-tight text-white group-hover:text-amber-400 transition">CulinaryLab</span>
+          <span class="hidden sm:inline-block ml-2 text-[10px] font-mono uppercase tracking-widest px-1.5 py-0.5 rounded bg-zinc-800/90 text-amber-400 border border-zinc-700/60">v4.0</span>
         </div>
       </a>
 
       <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-        <button id="unitToggle" onclick="toggleUnits()" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-bold rounded-lg border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 transition whitespace-nowrap" title="Switch Metric / Imperial">
+        <button id="unitToggle" onclick="toggleUnits()" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-mono font-bold rounded-lg bg-[#1C2026] border border-zinc-700 text-zinc-200 hover:border-amber-500/60 transition whitespace-nowrap">
           g / °C
         </button>
-        <button id="wakeLockBtn" onclick="toggleWakeLock()" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-bold rounded-lg border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 transition flex items-center gap-1.5 whitespace-nowrap" title="Prevent screen from sleeping while cooking">
-          <span id="wakeDot" class="w-2 h-2 rounded-full bg-stone-400 shrink-0"></span>
+        <button id="wakeLockBtn" onclick="toggleWakeLock()" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-bold rounded-lg bg-[#1C2026] border border-zinc-700 text-zinc-200 hover:border-amber-500/60 transition flex items-center gap-1.5 whitespace-nowrap">
+          <span id="wakeDot" class="w-2 h-2 rounded-full bg-zinc-500 shrink-0"></span>
           <span>Awake</span>
         </button>
-        <button onclick="copyShareUrl()" id="shareBtn" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-bold rounded-lg bg-orange-600 hover:bg-orange-700 text-white transition shadow-sm whitespace-nowrap">
+        <button onclick="copyShareUrl()" id="shareBtn" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-bold rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 transition shadow-sm whitespace-nowrap">
           Share
-        </button>
-        <button onclick="toggleTheme()" class="px-2 py-1.5 rounded-lg border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs" aria-label="Toggle Dark Mode" title="Toggle Dark Mode">
-          🌓
         </button>
       </div>
     </div>
 
     <nav class="max-w-6xl mx-auto px-4 flex gap-1.5 overflow-x-auto no-scrollbar pb-2.5" aria-label="Primary Navigation">
-      <a href="index.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">🏠 All Tools</a>
-      <a href="pizza.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">🍕 Pizza Dough</a>
-      <a href="sourdough.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">🍞 Sourdough Hub</a>
-      <a href="sous-vide.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">🌡️ Sous Vide</a>
-      <a href="smoking.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">🔥 BBQ & Smoking</a>
-      <a href="peppers.html" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-orange-600 text-white shadow-sm">🌶️ Chili & Scoville</a>
+      <a href="index.html" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap transition bg-[#1C2026] text-zinc-300 hover:bg-zinc-800 hover:text-white border border-zinc-800">Hub</a>
+      <a href="pizza.html" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap transition bg-[#1C2026] text-zinc-300 hover:bg-zinc-800 hover:text-white border border-zinc-800">Pizza</a>
+      <a href="sourdough.html" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap transition bg-[#1C2026] text-zinc-300 hover:bg-zinc-800 hover:text-white border border-zinc-800">Sourdough</a>
+      <a href="sous-vide.html" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap transition bg-[#1C2026] text-zinc-300 hover:bg-zinc-800 hover:text-white border border-zinc-800">Sous Vide</a>
+      <a href="smoking.html" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap transition bg-[#1C2026] text-zinc-300 hover:bg-zinc-800 hover:text-white border border-zinc-800">BBQ & Smoke</a>
+      <a href="peppers.html" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap transition bg-amber-500 text-zinc-950 font-extrabold shadow-sm">Chili & SHU</a>
     </nav>
   </header>
 
   <div class="max-w-6xl mx-auto px-4 pt-4">
-    <div class="w-full min-h-[90px] rounded-xl border border-dashed border-stone-300 dark:border-stone-800 bg-stone-100/60 dark:bg-stone-900/40 flex items-center justify-center text-[11px] uppercase tracking-wider text-stone-400">
-      Advertisement Slot (728×90 / Responsive Leaderboard — Zero Layout Shift)
+    <div class="ad-shell w-full min-h-[72px] rounded-xl flex items-center justify-center text-[10px] font-mono uppercase tracking-widest text-zinc-600">
+      Sponsor Slot · Responsive 728×90
     </div>
   </div>
-  <main class="max-w-6xl mx-auto px-4 py-6 space-y-8">
-    <section class="grid lg:grid-cols-12 gap-6 items-start">
-      <div class="lg:col-span-7 bg-white dark:bg-stone-900 rounded-2xl p-6 border border-stone-200 dark:border-stone-800 shadow-sm space-y-5">
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+    <section class="grid lg:grid-cols-12 gap-5 items-start">
+      <div class="lg:col-span-7 card rounded-2xl p-6 space-y-5">
         <div class="flex items-center justify-between">
-          <h1 class="text-xl sm:text-2xl font-extrabold">Chili Scoville Dilution &amp; Lacto-Fermentation Calculator</h1>
-          <button onclick="CulinaryStorage.resetPage()" class="text-xs font-bold px-2.5 py-2 rounded-lg border border-stone-300 dark:border-stone-700 text-stone-500 hover:text-orange-600">Reset</button>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-white">Chili Scoville &amp; Brine</h1>
+          <button onclick="CulinaryStorage.resetPage()" class="text-xs font-mono text-zinc-500 hover:text-amber-400">Reset</button>
         </div>
         <div class="grid sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-bold text-stone-500 uppercase mb-1.5">Primary Chili Variety</label>
-            <select id="chiliVariety" onchange="recalcPage()" class="w-full h-11 px-3 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-300 dark:border-stone-700 text-sm font-bold">
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-mono text-zinc-500 mb-1">PEPPER VARIETY</label>
+            <select id="chiliVariety" onchange="recalcPage()" class="w-full h-11 px-3 rounded-lg bg-[#1C2026] border border-zinc-700 text-sm font-bold text-white">
               <option value="5000">Jalapeño (~5,000 SHU)</option>
               <option value="250000">Habanero (~250,000 SHU)</option>
-              <option value="1000000">Ghost Pepper / Bhut Jolokia (~1M SHU)</option>
+              <option value="1000000">Ghost Pepper (~1M SHU)</option>
               <option value="1650000">Carolina Reaper (~1.65M SHU)</option>
               <option value="2000000">Primotalii (~2.0M SHU)</option>
             </select>
           </div>
-          <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-stone-800/60">
-            <div class="flex justify-between text-xs font-bold text-stone-500 mb-2">
-              <span>FRESH CHILI WEIGHT</span>
-              <span id="lblChiliWeight" class="text-stone-900 dark:text-white tabular-nums">300 g</span>
-            </div>
+          <div class="p-4 rounded-xl bg-[#111418] border border-zinc-800/80">
+            <div class="flex justify-between text-xs font-mono text-zinc-400 mb-2"><span>FRESH CHILI</span><span id="lblChiliWeight" class="text-white font-bold">300 g</span></div>
             <div class="flex items-center gap-2">
-              <button onclick="stepInput('chiliWeight', -25)" class="w-11 h-11 rounded-xl bg-white dark:bg-stone-700 border border-stone-300 dark:border-stone-600 font-bold text-lg">−</button>
+              <button onclick="stepInput('chiliWeight', -25)" class="w-12 h-12 rounded-xl bg-[#1C2026] border border-zinc-700 font-bold text-lg">−</button>
               <input id="chiliWeight" type="range" min="25" max="2000" step="25" value="300" oninput="recalcPage()" class="flex-1" />
-              <button onclick="stepInput('chiliWeight', 25)" class="w-11 h-11 rounded-xl bg-white dark:bg-stone-700 border border-stone-300 dark:border-stone-600 font-bold text-lg">+</button>
+              <button onclick="stepInput('chiliWeight', 25)" class="w-12 h-12 rounded-xl bg-[#1C2026] border border-zinc-700 font-bold text-lg">+</button>
             </div>
           </div>
-          <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-stone-800/60">
-            <div class="flex justify-between text-xs font-bold text-stone-500 mb-2">
-              <span>WATER / VINEGAR / OIL BASE</span>
-              <span id="lblChiliWater" class="text-stone-900 dark:text-white tabular-nums">400 g</span>
-            </div>
+          <div class="p-4 rounded-xl bg-[#111418] border border-zinc-800/80">
+            <div class="flex justify-between text-xs font-mono text-zinc-400 mb-2"><span>LIQUID BASE</span><span id="lblChiliWater" class="text-white font-bold">400 g</span></div>
             <div class="flex items-center gap-2">
-              <button onclick="stepInput('chiliWater', -50)" class="w-11 h-11 rounded-xl bg-white dark:bg-stone-700 border border-stone-300 dark:border-stone-600 font-bold text-lg">−</button>
+              <button onclick="stepInput('chiliWater', -50)" class="w-12 h-12 rounded-xl bg-[#1C2026] border border-zinc-700 font-bold text-lg">−</button>
               <input id="chiliWater" type="range" min="100" max="3000" step="50" value="400" oninput="recalcPage()" class="flex-1" />
-              <button onclick="stepInput('chiliWater', 50)" class="w-11 h-11 rounded-xl bg-white dark:bg-stone-700 border border-stone-300 dark:border-stone-600 font-bold text-lg">+</button>
+              <button onclick="stepInput('chiliWater', 50)" class="w-12 h-12 rounded-xl bg-[#1C2026] border border-zinc-700 font-bold text-lg">+</button>
             </div>
           </div>
-          <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-stone-800/60">
-            <div class="flex justify-between text-xs font-bold text-stone-500 mb-2">
-              <span>BRINE SALINITY % (TOTAL WT)</span>
-              <span id="lblBrinePct" class="text-orange-600 font-extrabold tabular-nums">3.0%</span>
-            </div>
+          <div class="sm:col-span-2 p-4 rounded-xl bg-[#111418] border border-zinc-800/80">
+            <div class="flex justify-between text-xs font-mono text-zinc-400 mb-2"><span>SALINITY % (TOTAL WEIGHT)</span><span id="lblBrinePct" class="text-amber-400 font-bold">3.0%</span></div>
             <div class="flex items-center gap-2">
-              <button onclick="stepInput('brinePct', -0.2)" class="w-11 h-11 rounded-xl bg-white dark:bg-stone-700 border border-stone-300 dark:border-stone-600 font-bold text-lg">−</button>
+              <button onclick="stepInput('brinePct', -0.2)" class="w-12 h-12 rounded-xl bg-[#1C2026] border border-zinc-700 font-bold text-lg">−</button>
               <input id="brinePct" type="range" min="2.0" max="5.0" step="0.1" value="3.0" oninput="recalcPage()" class="flex-1" />
-              <button onclick="stepInput('brinePct', 0.2)" class="w-11 h-11 rounded-xl bg-white dark:bg-stone-700 border border-stone-300 dark:border-stone-600 font-bold text-lg">+</button>
+              <button onclick="stepInput('brinePct', 0.2)" class="w-12 h-12 rounded-xl bg-[#1C2026] border border-zinc-700 font-bold text-lg">+</button>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="lg:col-span-5 bg-stone-900 text-white rounded-2xl p-6 shadow-lg space-y-4">
-        <div class="border-b border-stone-800 pb-3">
-          <span class="text-xs uppercase tracking-wider text-orange-400 font-bold">Diluted Sauce Heat</span>
-          <h2 class="text-2xl font-extrabold text-red-400 tabular-nums mt-0.5"><span id="outFinalShu">107,140</span> SHU</h2>
+      <div class="lg:col-span-5 card rounded-2xl p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-red-400">Sauce Heat · <span id="shuLabel">Habanero Tier</span></span>
+            <h2 class="text-2xl font-extrabold font-mono text-white mt-0.5"><span id="outFinalShu">107,140</span> SHU</h2>
+          </div>
+          <button onclick="openCookMode()" class="px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition">Cook Mode</button>
         </div>
-        <div class="space-y-2.5">
-          <div class="flex justify-between py-1.5 border-b border-stone-800 tabular-nums"><span class="text-stone-300">Non-Iodized Salt (Chili + Water)</span><strong id="outBrineSalt" class="text-xl text-emerald-400">21.0 g</strong></div>
-          <div class="flex justify-between py-1.5 border-b border-stone-800 tabular-nums"><span class="text-stone-300">Est. Dehydrated Powder Yield</span><strong id="outDehydYield" class="text-lg text-amber-400">33 g</strong></div>
-          <div class="flex justify-between py-1.5 tabular-nums"><span class="text-stone-300">Dehydrator / Smoker @ 57°C</span><strong class="text-lg">8 – 12 hrs</strong></div>
+
+        <div class="space-y-1.5">
+          <div class="h-3 w-full rounded-full bg-zinc-800 overflow-hidden">
+            <div id="shuBar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-amber-400 to-red-500 transition-all duration-200" style="width: 45%"></div>
+          </div>
+          <div class="flex justify-between text-[10px] font-mono text-zinc-500"><span>Mild</span><span>Sriracha</span><span>Habanero</span><span>Superhot</span></div>
+        </div>
+
+        <div class="space-y-2.5 pt-1">
+          <div class="flex justify-between py-2 border-b border-zinc-800/70"><span class="text-zinc-300 text-sm">Non-Iodized Salt</span><strong id="outBrineSalt" class="font-mono text-xl text-emerald-400">21.0 g</strong></div>
+          <div class="flex justify-between py-2 border-b border-zinc-800/70"><span class="text-zinc-300 text-sm">Est. Powder Yield</span><strong id="outDehydYield" class="font-mono text-lg text-amber-400">33 g</strong></div>
+          <div class="flex justify-between py-2"><span class="text-zinc-300 text-sm">Smoke / Dehydrate</span><strong class="font-mono text-sm text-zinc-200">57°C · 8–12h</strong></div>
         </div>
       </div>
     </section>
-
-    <article class="bg-white dark:bg-stone-900 rounded-2xl p-6 sm:p-8 border border-stone-200 dark:border-stone-800 space-y-4 text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
-      <h2 class="text-2xl font-extrabold text-stone-900 dark:text-white">Safe Lacto-Fermentation Salinity &amp; Chili Dehydration</h2>
-      <p>The #1 mistake in fermented hot sauce making is calculating salt percentage against water weight alone. Because fresh peppers are ~88–90% water, they dilute the brine immediately. Always calculate <strong>2.5% to 3.5% non-iodized salt against the combined weight of peppers + water</strong> to inhibit spoilage pathogens while allowing <em>Lactobacillus</em> to drop the pH safely below 3.8.</p>
-      <p>When smoking and dehydrating superhots (Habanero, Primotalii, Carolina Reaper), keep temperatures around <strong>55–60°C (130–140°F)</strong> to preserve volatile fruity esters without scorching capsaicinoids.</p>
-    </article>
   </main>
-  <div class="max-w-6xl mx-auto px-4 pb-6">
-    <div class="w-full min-h-[250px] rounded-2xl border border-dashed border-stone-300 dark:border-stone-800 bg-stone-100/60 dark:bg-stone-900/40 flex items-center justify-center text-xs uppercase tracking-wider text-stone-400">
-      Advertisement Slot (Responsive In-Content Rectangle — Fixed Min-Height Prevents Layout Shift)
+  <div class="max-w-6xl mx-auto px-4 pb-6 pt-2">
+    <div class="ad-shell w-full min-h-[160px] rounded-2xl flex items-center justify-center text-[11px] font-mono uppercase tracking-widest text-zinc-600">
+      Sponsor Slot · Responsive Rectangle
     </div>
   </div>
 
-  <footer class="border-t border-stone-200 dark:border-stone-800 py-8 text-center text-xs text-stone-500 space-y-3">
-    <div class="flex flex-wrap justify-center gap-4 font-bold text-stone-700 dark:text-stone-300">
-      <a href="index.html" class="hover:text-orange-600">Home</a>
-      <a href="pizza.html" class="hover:text-orange-600">Pizza Calculator</a>
-      <a href="sourdough.html" class="hover:text-orange-600">Sourdough Hub</a>
-      <a href="sous-vide.html" class="hover:text-orange-600">Sous Vide</a>
-      <a href="smoking.html" class="hover:text-orange-600">BBQ &amp; Smoking</a>
-      <a href="peppers.html" class="hover:text-orange-600">Chili &amp; Scoville</a>
-      <a href="about.html" class="hover:text-orange-600">About &amp; Methodology</a>
-      <a href="privacy.html" class="hover:text-orange-600">Privacy Policy</a>
-      <button onclick="openBugModal()" class="text-orange-600 hover:underline font-bold">Report a Bug / Feedback</button>
+  <footer class="border-t border-zinc-800/80 py-8 text-center text-xs text-zinc-500 space-y-3">
+    <div class="flex flex-wrap justify-center gap-x-5 gap-y-2 font-semibold text-zinc-400">
+      <a href="index.html" class="hover:text-amber-400 transition">Hub</a>
+      <a href="pizza.html" class="hover:text-amber-400 transition">Pizza</a>
+      <a href="sourdough.html" class="hover:text-amber-400 transition">Sourdough</a>
+      <a href="sous-vide.html" class="hover:text-amber-400 transition">Sous Vide</a>
+      <a href="smoking.html" class="hover:text-amber-400 transition">BBQ &amp; Smoke</a>
+      <a href="peppers.html" class="hover:text-amber-400 transition">Chili &amp; SHU</a>
+      <a href="about.html" class="hover:text-amber-400 transition">Methodology</a>
+      <a href="privacy.html" class="hover:text-amber-400 transition">Privacy</a>
+      <button onclick="openBugModal()" class="text-amber-400 hover:underline font-bold">Feedback / Bug</button>
     </div>
-    <p>CulinaryLab v3.0 — Free Science-Backed Culinary Calculators &amp; Kitchen Reference Guides</p>
+    <p class="font-mono text-[11px] text-zinc-600">CulinaryLab v4.0 — Precision Kitchen Math</p>
   </footer>
   <script src="app.js"></script>
   <script>
+    let lastChiliItems = [];
     function recalcPage() {
       const shu = +document.getElementById('chiliVariety').value;
       const wChili = +document.getElementById('chiliWeight').value;
       const wWater = +document.getElementById('chiliWater').value;
       const brinePct = +document.getElementById('brinePct').value;
-
       document.getElementById('lblChiliWeight').textContent = fmtW(wChili);
       document.getElementById('lblChiliWater').textContent = fmtW(wWater);
       document.getElementById('lblBrinePct').textContent = brinePct.toFixed(1) + '%';
-
       const finalShu = Math.round((shu * wChili) / (wChili + wWater));
       const salt = (wChili + wWater) * (brinePct / 100);
       const dehyd = wChili * 0.11;
-
       document.getElementById('outFinalShu').textContent = finalShu.toLocaleString();
       document.getElementById('outBrineSalt').textContent = fmtW(salt);
       document.getElementById('outDehydYield').textContent = fmtW(dehyd);
+      const pct = Math.min(100, Math.max(4, (Math.log10(Math.max(100, finalShu)) - 2) / 4.3 * 100));
+      document.getElementById('shuBar').style.width = pct.toFixed(0) + '%';
+      document.getElementById('shuLabel').textContent = finalShu < 2500 ? 'Mild Salsa' : finalShu < 15000 ? 'Jalapeño / Sriracha' : finalShu < 120000 ? 'Hot (Cayenne–Habanero)' : 'Warning: Superhot';
+      lastChiliItems = [
+        { label: 'Fresh Chili', value: fmtW(wChili) },
+        { label: 'Liquid Base', value: fmtW(wWater) },
+        { label: 'Non-Iodized Salt', value: fmtW(salt) },
+        { label: 'Est. Heat', value: finalShu.toLocaleString() + ' SHU' }
+      ];
     }
+    function getCookModeItems() { return { title: 'Chili Sauce & Brine', items: lastChiliItems }; }
   </script>
 </body>
 </html>
